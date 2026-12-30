@@ -84,6 +84,7 @@
     "all": "全部",
     "archive": "归档",
     "archived": "已归档",
+    "ask": "问答",
     "attachments": "附件",
     "avatar": "头像",
     "basic": "基础",
@@ -1609,5 +1610,24 @@
     "back": "后退 {{seconds}} 秒",
     "forward": "前进 {{seconds}} 秒",
     "speed": "播放速度 {{rate}}x"
+  },
+  "ask": {
+    "title": "向笔记提问",
+    "description": "就你的笔记提一个问题，答案只从笔记中得出，每处说法都标注出处。",
+    "input-placeholder": "问问你的笔记",
+    "submit": "提问",
+    "stop": "停止",
+    "thinking": "正在查找笔记…",
+    "empty": "回答只来自你能读到的笔记，并链接回所引用的原文。",
+    "unavailable": "问答尚未启用。管理员配置文本模型和 AI 搜索后即可使用。",
+    "evidence-title": "来源",
+    "evidence-cited": "已引用",
+    "source-vector": "语义 #{{rank}}",
+    "source-keyword": "关键词 #{{rank}}",
+    "status-no-relevant-memos": "没有找到足够相关的笔记来回答这个问题。",
+    "status-uncited-answer": "这个回答没有引用任何笔记，不能作为依据。",
+    "citation-label": "来源 {{number}}",
+    "sidebar-hint": "回答只来自你能读到的笔记。",
+    "stopped": "已停止"
   }
 }

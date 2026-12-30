@@ -42,6 +42,7 @@ func (s *ConnectServiceHandler) RegisterConnectHandlers(mux *http.ServeMux, opts
 		wrap(apiconnect.NewSpaceServiceHandler(s, opts...)),
 		wrap(apiconnect.NewAttachmentServiceHandler(s, opts...)),
 		wrap(apiconnect.NewAIServiceHandler(s, opts...)),
+		wrap(apiconnect.NewAskServiceHandler(s, opts...)),
 		wrap(apiconnect.NewIdentityProviderServiceHandler(s, opts...)),
 	}
 

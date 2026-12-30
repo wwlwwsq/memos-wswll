@@ -772,6 +772,15 @@ func (s *ConnectServiceHandler) GetEmbeddingIndexStatus(ctx context.Context, req
 	return connect.NewResponse(resp), nil
 }
 
+// AskService
+
+func (s *ConnectServiceHandler) AskMemos(ctx context.Context, req *connect.Request[apipb.AskMemosRequest], stream *connect.ServerStream[apipb.AskMemosResponse]) error {
+	if err := s.APIService.AskMemos(ctx, req.Msg, stream.Send); err != nil {
+		return convertGRPCError(err)
+	}
+	return nil
+}
+
 // IdentityProviderService
 
 func (s *ConnectServiceHandler) ListIdentityProviders(ctx context.Context, req *connect.Request[apipb.ListIdentityProvidersRequest]) (*connect.Response[apipb.ListIdentityProvidersResponse], error) {

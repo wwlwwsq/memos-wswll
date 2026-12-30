@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"net/http"
 	"reflect"
 	"runtime/debug"
 
@@ -28,41 +29,7 @@ func NewMetadataInterceptor() *MetadataInterceptor {
 
 func (*MetadataInterceptor) WrapUnary(next connect.UnaryFunc) connect.UnaryFunc {
 	return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
-		// Convert HTTP headers to gRPC metadata
-		header := req.Header()
-		md := metadata.MD{}
-
-		// Copy important headers for client info extraction
-		if ua := header.Get("User-Agent"); ua != "" {
-			md.Set("user-agent", ua)
-		}
-		if origin := header.Get("Origin"); origin != "" {
-			md.Set("origin", origin)
-		}
-		if xff := header.Get("X-Forwarded-For"); xff != "" {
-			md.Set("x-forwarded-for", xff)
-		}
-		if xfp := header.Get("X-Forwarded-Proto"); xfp != "" {
-			md.Set("x-forwarded-proto", xfp)
-		}
-		if xri := header.Get("X-Real-Ip"); xri != "" {
-			md.Set("x-real-ip", xri)
-		}
-		if forwarded := header.Get("Forwarded"); forwarded != "" {
-			md.Set("forwarded", forwarded)
-		}
-		// Forward Cookie headers for authentication methods that need them (e.g., RefreshToken, SignOut)
-		for _, cookie := range header.Values("Cookie") {
-			if cookie != "" {
-				md.Append("cookie", cookie)
-			}
-		}
-		if token := header.Get(challengeTokenHeader); token != "" {
-			md.Set(challengeTokenMetadataKey, token)
-		}
-
-		// Set metadata in context so services can use metadata.FromIncomingContext()
-		ctx = metadata.NewIncomingContext(ctx, md)
+		ctx = incomingMetadataContext(ctx, req.Header())
 
 		// Execute the request
 		resp, err := next(ctx, req)
@@ -75,6 +42,44 @@ func (*MetadataInterceptor) WrapUnary(next connect.UnaryFunc) connect.UnaryFunc 
 
 		return resp, err
 	}
+}
+
+// incomingMetadataContext copies the HTTP headers services read through gRPC
+// metadata into ctx, so a handler sees the same metadata on either transport.
+func incomingMetadataContext(ctx context.Context, header http.Header) context.Context {
+	md := metadata.MD{}
+
+	// Copy important headers for client info extraction
+	if ua := header.Get("User-Agent"); ua != "" {
+		md.Set("user-agent", ua)
+	}
+	if origin := header.Get("Origin"); origin != "" {
+		md.Set("origin", origin)
+	}
+	if xff := header.Get("X-Forwarded-For"); xff != "" {
+		md.Set("x-forwarded-for", xff)
+	}
+	if xfp := header.Get("X-Forwarded-Proto"); xfp != "" {
+		md.Set("x-forwarded-proto", xfp)
+	}
+	if xri := header.Get("X-Real-Ip"); xri != "" {
+		md.Set("x-real-ip", xri)
+	}
+	if forwarded := header.Get("Forwarded"); forwarded != "" {
+		md.Set("forwarded", forwarded)
+	}
+	// Forward Cookie headers for authentication methods that need them (e.g., RefreshToken, SignOut)
+	for _, cookie := range header.Values("Cookie") {
+		if cookie != "" {
+			md.Append("cookie", cookie)
+		}
+	}
+	if token := header.Get(challengeTokenHeader); token != "" {
+		md.Set(challengeTokenMetadataKey, token)
+	}
+
+	// Set metadata in context so services can use metadata.FromIncomingContext()
+	return metadata.NewIncomingContext(ctx, md)
 }
 
 func isNilAnyResponse(resp connect.AnyResponse) bool {
@@ -90,7 +95,10 @@ func (*MetadataInterceptor) WrapStreamingClient(next connect.StreamingClientFunc
 }
 
 func (*MetadataInterceptor) WrapStreamingHandler(next connect.StreamingHandlerFunc) connect.StreamingHandlerFunc {
-	return next
+	return func(ctx context.Context, conn connect.StreamingHandlerConn) error {
+		setAPIResponseNoStoreHeaders(conn.ResponseHeader())
+		return next(incomingMetadataContext(ctx, conn.RequestHeader()), conn)
+	}
 }
 
 // LoggingInterceptor logs Connect RPC requests with appropriate log levels.
@@ -119,8 +127,12 @@ func (*LoggingInterceptor) WrapStreamingClient(next connect.StreamingClientFunc)
 	return next // No-op for server-side interceptor
 }
 
-func (*LoggingInterceptor) WrapStreamingHandler(next connect.StreamingHandlerFunc) connect.StreamingHandlerFunc {
-	return next // Streaming not used in this service
+func (in *LoggingInterceptor) WrapStreamingHandler(next connect.StreamingHandlerFunc) connect.StreamingHandlerFunc {
+	return func(ctx context.Context, conn connect.StreamingHandlerConn) error {
+		err := next(ctx, conn)
+		in.log(conn.Spec().Procedure, err)
+		return err
+	}
 }
 
 func (in *LoggingInterceptor) log(procedure string, err error) {
@@ -190,8 +202,16 @@ func (*RecoveryInterceptor) WrapStreamingClient(next connect.StreamingClientFunc
 	return next
 }
 
-func (*RecoveryInterceptor) WrapStreamingHandler(next connect.StreamingHandlerFunc) connect.StreamingHandlerFunc {
-	return next
+func (in *RecoveryInterceptor) WrapStreamingHandler(next connect.StreamingHandlerFunc) connect.StreamingHandlerFunc {
+	return func(ctx context.Context, conn connect.StreamingHandlerConn) (err error) {
+		defer func() {
+			if r := recover(); r != nil {
+				in.logPanic(conn.Spec().Procedure, r)
+				err = connect.NewError(connect.CodeInternal, pkgerrors.New("internal server error"))
+			}
+		}()
+		return next(ctx, conn)
+	}
 }
 
 func (in *RecoveryInterceptor) logPanic(procedure string, panicValue any) {
@@ -219,21 +239,25 @@ func NewAuthInterceptor(authorizer *Authorizer) *AuthInterceptor {
 
 func (in *AuthInterceptor) WrapUnary(next connect.UnaryFunc) connect.UnaryFunc {
 	return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
-		header := req.Header()
-		authHeader := header.Get("Authorization")
-
-		result := in.authorizer.Authenticate(ctx, authHeader)
-		if err := in.authorizer.CheckAccess(ctx, req.Spec().Procedure, result); err != nil {
-			return nil, newAuthorizationConnectError(err)
+		ctx, err := in.authorize(ctx, req.Spec().Procedure, req.Header())
+		if err != nil {
+			return nil, err
 		}
-		if err := in.authorizer.Throttle(ctx, req.Spec().Procedure, result); err != nil {
-			return nil, convertGRPCError(err)
-		}
-
-		ctx = auth.ApplyToContext(ctx, result)
-
 		return next(ctx, req)
 	}
+}
+
+// authorize runs the same authentication, access-policy and catch-all budget
+// checks before a unary or a streaming handler.
+func (in *AuthInterceptor) authorize(ctx context.Context, procedure string, header http.Header) (context.Context, error) {
+	result := in.authorizer.Authenticate(ctx, header.Get("Authorization"))
+	if err := in.authorizer.CheckAccess(ctx, procedure, result); err != nil {
+		return nil, newAuthorizationConnectError(err)
+	}
+	if err := in.authorizer.Throttle(ctx, procedure, result); err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return auth.ApplyToContext(ctx, result), nil
 }
 
 func newAuthorizationConnectError(err error) *connect.Error {
@@ -248,6 +272,12 @@ func (*AuthInterceptor) WrapStreamingClient(next connect.StreamingClientFunc) co
 	return next
 }
 
-func (*AuthInterceptor) WrapStreamingHandler(next connect.StreamingHandlerFunc) connect.StreamingHandlerFunc {
-	return next
+func (in *AuthInterceptor) WrapStreamingHandler(next connect.StreamingHandlerFunc) connect.StreamingHandlerFunc {
+	return func(ctx context.Context, conn connect.StreamingHandlerConn) error {
+		ctx, err := in.authorize(ctx, conn.Spec().Procedure, conn.RequestHeader())
+		if err != nil {
+			return err
+		}
+		return next(ctx, conn)
+	}
 }

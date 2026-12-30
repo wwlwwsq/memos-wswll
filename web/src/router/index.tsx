@@ -14,6 +14,7 @@ import { SpaceRoute } from "./SpaceRoute";
 
 const About = lazyWithReload(() => import("@/pages/About"));
 const Archived = lazyWithReload(() => import("@/pages/Archived"));
+const Ask = lazyWithReload(() => import("@/pages/Ask"));
 const AuthCallback = lazyWithReload(() => import("@/pages/AuthCallback"));
 const MemoMap = lazyWithReload(() => import("@/pages/Map"));
 const Calendar = lazyWithReload(() => import("@/pages/Calendar"));
@@ -151,6 +152,7 @@ export const routeConfig: RouteObject[] = [
                   { path: Routes.ATTACHMENTS, element: <Attachments /> },
                   { path: Routes.INBOX, element: <Inboxes /> },
                   { path: Routes.SETTING, element: <Setting /> },
+                  { path: Routes.ASK, element: <Ask /> },
                 ],
               },
             ],

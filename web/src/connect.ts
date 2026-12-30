@@ -4,6 +4,7 @@ import { createConnectTransport } from "@connectrpc/connect-web";
 import { getAccessToken, hasStoredToken, isTokenExpired, REQUEST_TOKEN_EXPIRY_BUFFER_MS, setAccessToken } from "./auth-state";
 import { reachabilityFetch } from "./lib/offline/reachability";
 import { AIService } from "./types/proto/api/ai_service_pb";
+import { AskService } from "./types/proto/api/ask_service_pb";
 import { AttachmentService } from "./types/proto/api/attachment_service_pb";
 import { AuthService } from "./types/proto/api/auth_service_pb";
 import { IdentityProviderService } from "./types/proto/api/idp_service_pb";
@@ -203,6 +204,7 @@ export const userServiceClient = createClient(UserService, transport);
 export const memoServiceClient = createClient(MemoService, transport);
 export const attachmentServiceClient = createClient(AttachmentService, transport);
 export const aiServiceClient = createClient(AIService, transport);
+export const askServiceClient = createClient(AskService, transport);
 export const spaceServiceClient = createClient(SpaceService, transport);
 
 // Configuration service clients

@@ -64,6 +64,8 @@ func TestProtectedMethodsRequireAuth(t *testing.T) {
 		"/memos.api.AIService/ListAIProviderTypes",
 		"/memos.api.AIService/ListAIProviderModels",
 		"/memos.api.AIService/GetEmbeddingIndexStatus",
+		// Ask Service - answering from memos calls AI providers for the user
+		"/memos.api.AskService/AskMemos",
 		// User Service - modification operations
 		"/memos.api.UserService/ListUsers",
 		"/memos.api.UserService/UpdateUser",

@@ -13,6 +13,7 @@ import {
   MenuIcon,
   PaperclipIcon,
   SearchIcon,
+  SparklesIcon,
   SquarePenIcon,
   Trash2Icon,
 } from "lucide-react";
@@ -194,6 +195,15 @@ const InboxSidebarContent = () => {
   );
 };
 
+const AskSidebarContent = () => {
+  const t = useTranslate();
+  return (
+    <SidebarSection label={t("common.ask")}>
+      <p className="px-2 py-1 mu-caption text-pretty text-mu-text-secondary">{t("ask.sidebar-hint")}</p>
+    </SidebarSection>
+  );
+};
+
 const SettingsSidebarContent = () => {
   const t = useTranslate();
   const location = useLocation();
@@ -260,6 +270,7 @@ const RouteSidebarContent = () => {
   if (kind === "map") return <CollectionSidebarContent context="home" showStatistics={false} scopeFilter={MAP_MEMO_FILTER} />;
   if (kind === "attachments") return <AttachmentsSidebarContent />;
   if (kind === "inbox") return <InboxSidebarContent />;
+  if (kind === "ask") return <AskSidebarContent />;
   if (kind === "settings") return <SettingsSidebarContent />;
   if (kind === "memo") return <MemoDetailSidebarContent />;
   if (kind === "common") return <CommonSidebarContent />;
@@ -271,6 +282,7 @@ const NAV_DESTINATIONS = [
   { kind: "calendar", labelKey: "common.calendar", pathname: ROUTES.CALENDAR, icon: CalendarDaysIcon, signedInOnly: false },
   { kind: "map", labelKey: "common.map", pathname: ROUTES.MAP, icon: MapIcon, signedInOnly: false },
   { kind: "attachments", labelKey: "common.attachments", pathname: ROUTES.ATTACHMENTS, icon: PaperclipIcon, signedInOnly: true },
+  { kind: "ask", labelKey: "common.ask", pathname: ROUTES.ASK, icon: SparklesIcon, signedInOnly: true },
 ] as const;
 
 interface NavPillProps {
@@ -375,7 +387,8 @@ const GlobalNavigation = () => {
         {destinations.map((destination) => (
           <NavPill
             key={destination.kind}
-            to={navigationPath(destination.pathname)}
+            // Ask is not a collection view: it carries no creator or Space in its URL.
+            to={destination.kind === "ask" ? destination.pathname : navigationPath(destination.pathname)}
             label={t(destination.labelKey)}
             icon={destination.icon}
             active={destination.kind === routeKind}

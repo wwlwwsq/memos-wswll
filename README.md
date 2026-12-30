@@ -22,6 +22,30 @@ Memos is an open-source, self-hosted note-taking app that brings your everyday t
   <img src="https://raw.githubusercontent.com/usememos/.github/refs/heads/main/assets/previews/timeline-light.png" alt="The Memos timeline with a memo composer and recent memos" />
 </picture>
 
+## Ask Memos (this fork)
+
+This repository is a fork of [usememos/memos](https://github.com/usememos/memos) (MIT License), based on commit `953676f`. Upstream Memos is kept as it is, with one addition: **Ask Memos**, a grounded question-answering layer over your own notes.
+
+Ask a question at `/ask` (the **Ask** entry in the sidebar) and Memos:
+
+1. retrieves candidate memos with hybrid search: embedding similarity (the AI search embedding model) and BM25 keyword search, combined with reciprocal rank fusion;
+2. filters them through the same access rules as every other memo call, so only memos you can read are used;
+3. streams an answer from the instance's text model, with `[n]` citations that link back to the source memos;
+4. declines to answer when no memo is relevant enough, and marks an answer that cites nothing as ungrounded.
+
+An administrator configures an embedding model under AI search and a text model under text generation in Settings → AI. The endpoint is `memos.api.AskService.AskMemos` (`proto/api/ask_service.proto`), served as a Connect server stream.
+
+### Where the addition lives
+
+- `proto/api/ask_service.proto` and its generated clients define `AskService.AskMemos`.
+- `core/memoqa` holds tokenization, BM25 keyword ranking, reciprocal rank fusion, evidence excerpts, the grounded prompt, and citation parsing.
+- `provider/ai/stream.go` streams text generation for OpenAI, Anthropic, and Gemini providers.
+- `server/api/ask_service.go` implements retrieval, access scoping, rate limiting (`ask_user`, 60 questions per hour), streaming, and refusal.
+- `web/src/pages/Ask.tsx` and `web/src/hooks/useAskMemos.ts` add the Ask page and its answer stream.
+- Connect streaming interceptors apply the same authentication, metadata, logging, and recovery rules as unary calls.
+
+Upstream's LICENSE and copyright notices are retained; see [License](#license).
+
 ## About Memos
 
 Memos is an open-source, self-hosted note-taking app for your everyday thoughts.

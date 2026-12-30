@@ -1,0 +1,112 @@
+syntax = "proto3";
+
+package memos.api;
+
+import "google/api/field_behavior.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "gen/api";
+
+// AskService answers questions from the memos a caller can read, with
+// citations to the notes the answer is drawn from.
+service AskService {
+  // AskMemos retrieves the memos that bear on a question and answers it from
+  // them, streaming the answer as it is written. Requires authentication, an
+  // embedding model for retrieval, and a text model for the answer.
+  //
+  // The stream carries at most one evidence event, sent before any answer
+  // text, then text deltas that concatenate into the answer, and a conclusion
+  // that ends the stream with the outcome. A question no memo is relevant to
+  // ends with a conclusion and no answer text. The RPC has no REST binding:
+  // it is served over Connect, which the web app uses for every call.
+  rpc AskMemos(AskMemosRequest) returns (stream AskMemosResponse);
+}
+
+// Request message for AskService.AskMemos.
+message AskMemosRequest {
+  // Required. The question to answer from the memos, from 1 to 1024 characters.
+  string query = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+// AskMemosResponse is one event of the answer stream.
+message AskMemosResponse {
+  // The event carried by this message.
+  oneof event {
+    // Evidence lists the memos retrieved for the question, numbered from 1 in
+    // list order. Sent once before any answer text when retrieval found
+    // something relevant.
+    AskEvidenceEvent evidence = 1;
+
+    // TextDelta is the next piece of the answer text. The deltas, in arrival
+    // order, form the answer.
+    string text_delta = 2;
+
+    // Conclusion ends the stream with the outcome of the answer.
+    AskConclusion conclusion = 3;
+  }
+}
+
+// AskEvidenceEvent lists the memos the answer may cite.
+message AskEvidenceEvent {
+  // The evidence in citation-number order: the first entry is cited as [1].
+  repeated AskEvidence items = 1;
+}
+
+// AskEvidence is one memo retrieved as evidence for a question.
+message AskEvidence {
+  // The citation number of the memo, from 1.
+  int32 number = 1;
+
+  // The memo's resource name, such as "memos/{uid}".
+  string memo = 2;
+
+  // An excerpt of the memo as it was handed to the model.
+  string snippet = 3;
+
+  // When the memo was written.
+  google.protobuf.Timestamp create_time = 4;
+
+  // The memo's tags, without the leading hash.
+  repeated string tags = 5;
+
+  // The retrieval legs that returned the memo: "vector" for the embedding
+  // search, "keyword" for the BM25 search.
+  repeated string sources = 6;
+
+  // The memo's 1-based rank in the vector results; 0 when the vector leg did
+  // not return it.
+  int32 vector_rank = 7;
+
+  // The memo's 1-based rank in the keyword results; 0 when the keyword leg did
+  // not return it.
+  int32 keyword_rank = 8;
+
+  // The fused score the evidence was ranked by: the reciprocal rank fusion of
+  // the ranks above.
+  double score = 9;
+}
+
+// AskConclusion ends the answer stream.
+message AskConclusion {
+  // The outcome of the answer.
+  AskStatus status = 1;
+
+  // The citation numbers the answer refers to, in order of first appearance.
+  // Empty unless the status is ASK_STATUS_ANSWERED.
+  repeated int32 cited_numbers = 2;
+}
+
+// AskStatus is the outcome of an answer.
+enum AskStatus {
+  // No status was reported.
+  ASK_STATUS_UNSPECIFIED = 0;
+
+  // The answer cites at least one piece of evidence.
+  ASK_STATUS_ANSWERED = 1;
+
+  // No memo was relevant enough to answer from; no answer was generated.
+  ASK_STATUS_NO_RELEVANT_MEMOS = 2;
+
+  // An answer was generated but cites no evidence, so it is ungrounded.
+  ASK_STATUS_UNCITED_ANSWER = 3;
+}

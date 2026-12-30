@@ -126,6 +126,7 @@
     "all": "所有",
     "archive": "封存",
     "archived": "已封存",
+    "ask": "問答",
     "attachments": "附件",
     "avatar": "頭像",
     "basic": "基礎",
@@ -1609,5 +1610,24 @@
     "back": "倒退 {{seconds}} 秒",
     "forward": "快轉 {{seconds}} 秒",
     "speed": "播放速度 {{rate}}x"
+  },
+  "ask": {
+    "title": "向筆記提問",
+    "description": "就你的筆記提一個問題，答案只從筆記中得出，每處說法都標註出處。",
+    "input-placeholder": "問問你的筆記",
+    "submit": "提問",
+    "stop": "停止",
+    "thinking": "正在查找筆記…",
+    "empty": "回答只來自你能讀到的筆記，並連結回所引用的原文。",
+    "unavailable": "問答尚未啟用。管理員設定文字模型和 AI 搜尋後即可使用。",
+    "evidence-title": "來源",
+    "evidence-cited": "已引用",
+    "source-vector": "語意 #{{rank}}",
+    "source-keyword": "關鍵詞 #{{rank}}",
+    "status-no-relevant-memos": "沒有找到足夠相關的筆記來回答這個問題。",
+    "status-uncited-answer": "這個回答沒有引用任何筆記，不能作為依據。",
+    "citation-label": "來源 {{number}}",
+    "sidebar-hint": "回答只來自你能讀到的筆記。",
+    "stopped": "已停止"
   }
 }

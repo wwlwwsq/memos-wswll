@@ -7,6 +7,7 @@ export const ROUTES = {
   ATTACHMENTS: "/attachments",
   INBOX: "/inbox",
   ARCHIVED: "/archived",
+  ASK: "/ask",
   CALENDAR: "/calendar",
   MAP: "/map",
   VIEWS: "/views",

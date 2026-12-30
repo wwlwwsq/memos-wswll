@@ -150,6 +150,7 @@
     "all": "সব",
     "archive": "আর্কাইভ করুন",
     "archived": "আর্কাইভ করা",
+    "ask": "Ask",
     "attachments": "সংযুক্তি",
     "avatar": "প্রোফাইল ছবি",
     "basic": "মৌলিক",
@@ -1609,5 +1610,24 @@
     "back": "{{seconds}} সেকেন্ড পিছিয়ে যান",
     "forward": "{{seconds}} সেকেন্ড এগিয়ে যান",
     "speed": "প্লেব্যাক স্পিড {{rate}}x"
+  },
+  "ask": {
+    "title": "Ask your memos",
+    "description": "Ask a question about your notes and get an answer drawn from them, with a citation for every point.",
+    "input-placeholder": "Ask a question about your memos",
+    "submit": "Ask",
+    "stop": "Stop",
+    "thinking": "Searching your memos…",
+    "empty": "Answers come only from memos you can read, with links back to the notes they cite.",
+    "unavailable": "Ask is not available yet. An administrator can turn it on by configuring a text model and AI search.",
+    "evidence-title": "Sources",
+    "evidence-cited": "Cited",
+    "source-vector": "Semantic #{{rank}}",
+    "source-keyword": "Keyword #{{rank}}",
+    "status-no-relevant-memos": "No memo matches this question well enough to answer from.",
+    "status-uncited-answer": "This answer cites no memo, so it is not grounded in your notes.",
+    "citation-label": "Source {{number}}",
+    "sidebar-hint": "Answers come only from memos you can read.",
+    "stopped": "Stopped"
   }
 }

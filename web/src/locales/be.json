@@ -150,6 +150,7 @@
     "all": "Усе",
     "archive": "Архіваваць",
     "archived": "Архіў",
+    "ask": "Ask",
     "attachments": "Далучэнні",
     "avatar": "Аватар",
     "basic": "Асноўныя",
@@ -1617,5 +1618,24 @@
     "back": "Назад на {{seconds}} с",
     "forward": "Наперад на {{seconds}} с",
     "speed": "Хуткасць прайгравання {{rate}}x"
+  },
+  "ask": {
+    "title": "Ask your memos",
+    "description": "Ask a question about your notes and get an answer drawn from them, with a citation for every point.",
+    "input-placeholder": "Ask a question about your memos",
+    "submit": "Ask",
+    "stop": "Stop",
+    "thinking": "Searching your memos…",
+    "empty": "Answers come only from memos you can read, with links back to the notes they cite.",
+    "unavailable": "Ask is not available yet. An administrator can turn it on by configuring a text model and AI search.",
+    "evidence-title": "Sources",
+    "evidence-cited": "Cited",
+    "source-vector": "Semantic #{{rank}}",
+    "source-keyword": "Keyword #{{rank}}",
+    "status-no-relevant-memos": "No memo matches this question well enough to answer from.",
+    "status-uncited-answer": "This answer cites no memo, so it is not grounded in your notes.",
+    "citation-label": "Source {{number}}",
+    "sidebar-hint": "Answers come only from memos you can read.",
+    "stopped": "Stopped"
   }
 }
