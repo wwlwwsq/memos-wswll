@@ -56,6 +56,14 @@ func TestConfigFromSetting(t *testing.T) {
 	require.False(t, ok)
 }
 
+func TestMinScoreForModel(t *testing.T) {
+	require.Equal(t, float32(0.5), MinScoreForModel("qwen3-embedding:0.6b"))
+	require.Equal(t, float32(0.5), MinScoreForModel(" Qwen3-Embedding:8B "))
+	require.Equal(t, float32(0.3), MinScoreForModel("text-embedding-3-small"))
+	require.Equal(t, float32(0.3), MinScoreForModel("nomic-embed-text:latest"))
+	require.Equal(t, float32(0.3), MinScoreForModel(""))
+}
+
 func TestIndexRank(t *testing.T) {
 	x := &index{identity: "m", vectors: map[int32][]float32{
 		1: normalize([]float32{1, 0}),

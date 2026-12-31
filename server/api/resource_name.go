@@ -30,6 +30,8 @@ const (
 	SpaceNamePrefix            = "spaces/"
 	SpaceMemberNamePrefix      = "members/"
 	SpaceInvitationNamePrefix  = "invitations/"
+	AskProjectNamePrefix       = "askProjects/"
+	AskConversationNamePrefix  = "askConversations/"
 )
 
 // GetNameParentTokens returns the tokens from a resource name.
@@ -97,6 +99,32 @@ func ExtractMemoUIDFromName(name string) (string, error) {
 
 func buildMemoName(uid string) string {
 	return MemoNamePrefix + uid
+}
+
+// ExtractAskProjectUIDFromName returns the project UID from an Ask project resource name.
+func ExtractAskProjectUIDFromName(name string) (string, error) {
+	tokens, err := GetNameParentTokens(name, AskProjectNamePrefix)
+	if err != nil {
+		return "", err
+	}
+	return tokens[0], nil
+}
+
+func buildAskProjectName(uid string) string {
+	return AskProjectNamePrefix + uid
+}
+
+// ExtractAskConversationUIDFromName returns the conversation UID from an Ask conversation resource name.
+func ExtractAskConversationUIDFromName(name string) (string, error) {
+	tokens, err := GetNameParentTokens(name, AskConversationNamePrefix)
+	if err != nil {
+		return "", err
+	}
+	return tokens[0], nil
+}
+
+func buildAskConversationName(uid string) string {
+	return AskConversationNamePrefix + uid
 }
 
 // ExtractSpaceUIDFromName returns the UID from a Space resource name.

@@ -9,6 +9,7 @@ import (
 	context "context"
 	errors "errors"
 	api "github.com/usememos/memos/proto/gen/api"
+	emptypb "google.golang.org/protobuf/types/known/emptypb"
 	http "net/http"
 	strings "strings"
 )
@@ -33,12 +34,82 @@ const (
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
+	// AskServiceListAskProjectsProcedure is the fully-qualified name of the AskService's
+	// ListAskProjects RPC.
+	AskServiceListAskProjectsProcedure = "/memos.api.AskService/ListAskProjects"
+	// AskServiceGetAskProjectProcedure is the fully-qualified name of the AskService's GetAskProject
+	// RPC.
+	AskServiceGetAskProjectProcedure = "/memos.api.AskService/GetAskProject"
+	// AskServiceCreateAskProjectProcedure is the fully-qualified name of the AskService's
+	// CreateAskProject RPC.
+	AskServiceCreateAskProjectProcedure = "/memos.api.AskService/CreateAskProject"
+	// AskServiceUpdateAskProjectProcedure is the fully-qualified name of the AskService's
+	// UpdateAskProject RPC.
+	AskServiceUpdateAskProjectProcedure = "/memos.api.AskService/UpdateAskProject"
+	// AskServiceDeleteAskProjectProcedure is the fully-qualified name of the AskService's
+	// DeleteAskProject RPC.
+	AskServiceDeleteAskProjectProcedure = "/memos.api.AskService/DeleteAskProject"
+	// AskServiceRefreshAskProjectMemoryProcedure is the fully-qualified name of the AskService's
+	// RefreshAskProjectMemory RPC.
+	AskServiceRefreshAskProjectMemoryProcedure = "/memos.api.AskService/RefreshAskProjectMemory"
+	// AskServiceListAskConversationsProcedure is the fully-qualified name of the AskService's
+	// ListAskConversations RPC.
+	AskServiceListAskConversationsProcedure = "/memos.api.AskService/ListAskConversations"
+	// AskServiceGetAskConversationProcedure is the fully-qualified name of the AskService's
+	// GetAskConversation RPC.
+	AskServiceGetAskConversationProcedure = "/memos.api.AskService/GetAskConversation"
+	// AskServiceCreateAskConversationProcedure is the fully-qualified name of the AskService's
+	// CreateAskConversation RPC.
+	AskServiceCreateAskConversationProcedure = "/memos.api.AskService/CreateAskConversation"
+	// AskServiceUpdateAskConversationProcedure is the fully-qualified name of the AskService's
+	// UpdateAskConversation RPC.
+	AskServiceUpdateAskConversationProcedure = "/memos.api.AskService/UpdateAskConversation"
+	// AskServiceDeleteAskConversationProcedure is the fully-qualified name of the AskService's
+	// DeleteAskConversation RPC.
+	AskServiceDeleteAskConversationProcedure = "/memos.api.AskService/DeleteAskConversation"
+	// AskServiceAppendAskConversationTurnProcedure is the fully-qualified name of the AskService's
+	// AppendAskConversationTurn RPC.
+	AskServiceAppendAskConversationTurnProcedure = "/memos.api.AskService/AppendAskConversationTurn"
 	// AskServiceAskMemosProcedure is the fully-qualified name of the AskService's AskMemos RPC.
 	AskServiceAskMemosProcedure = "/memos.api.AskService/AskMemos"
 )
 
 // AskServiceClient is a client for the memos.api.AskService service.
 type AskServiceClient interface {
+	// ListAskProjects lists the authenticated caller's projects, most recently
+	// updated first.
+	ListAskProjects(context.Context, *connect.Request[api.ListAskProjectsRequest]) (*connect.Response[api.ListAskProjectsResponse], error)
+	// GetAskProject gets one of the authenticated caller's projects.
+	GetAskProject(context.Context, *connect.Request[api.GetAskProjectRequest]) (*connect.Response[api.AskProject], error)
+	// CreateAskProject creates a project with the authenticated caller as its
+	// owner.
+	CreateAskProject(context.Context, *connect.Request[api.CreateAskProjectRequest]) (*connect.Response[api.AskProject], error)
+	// UpdateAskProject updates a project's title or shared memory.
+	UpdateAskProject(context.Context, *connect.Request[api.UpdateAskProjectRequest]) (*connect.Response[api.AskProject], error)
+	// DeleteAskProject deletes one of the authenticated caller's projects. Its
+	// conversations are kept and belong to no project afterwards.
+	DeleteAskProject(context.Context, *connect.Request[api.DeleteAskProjectRequest]) (*connect.Response[emptypb.Empty], error)
+	// RefreshAskProjectMemory distills the project's saved conversations and its
+	// current memory into a new shared memory with the configured text model,
+	// then stores it. Requires a configured text model.
+	RefreshAskProjectMemory(context.Context, *connect.Request[api.RefreshAskProjectMemoryRequest]) (*connect.Response[api.AskProject], error)
+	// ListAskConversations lists the authenticated caller's conversations, most
+	// recently updated first.
+	ListAskConversations(context.Context, *connect.Request[api.ListAskConversationsRequest]) (*connect.Response[api.ListAskConversationsResponse], error)
+	// GetAskConversation gets one of the authenticated caller's conversations
+	// with its turns.
+	GetAskConversation(context.Context, *connect.Request[api.GetAskConversationRequest]) (*connect.Response[api.AskConversation], error)
+	// CreateAskConversation creates a conversation with its topic, optional
+	// project and initial turns.
+	CreateAskConversation(context.Context, *connect.Request[api.CreateAskConversationRequest]) (*connect.Response[api.AskConversation], error)
+	// UpdateAskConversation updates a conversation's topic or project.
+	UpdateAskConversation(context.Context, *connect.Request[api.UpdateAskConversationRequest]) (*connect.Response[api.AskConversation], error)
+	// DeleteAskConversation deletes one of the authenticated caller's
+	// conversations.
+	DeleteAskConversation(context.Context, *connect.Request[api.DeleteAskConversationRequest]) (*connect.Response[emptypb.Empty], error)
+	// AppendAskConversationTurn appends one saved turn to a conversation and
+	// returns the updated conversation.
+	AppendAskConversationTurn(context.Context, *connect.Request[api.AppendAskConversationTurnRequest]) (*connect.Response[api.AskConversation], error)
 	// AskMemos retrieves the memos that bear on a question and answers it from
 	// them, streaming the answer as it is written. Requires authentication, an
 	// embedding model for retrieval, and a text model for the answer.
@@ -62,6 +133,78 @@ func NewAskServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...
 	baseURL = strings.TrimRight(baseURL, "/")
 	askServiceMethods := api.File_api_ask_service_proto.Services().ByName("AskService").Methods()
 	return &askServiceClient{
+		listAskProjects: connect.NewClient[api.ListAskProjectsRequest, api.ListAskProjectsResponse](
+			httpClient,
+			baseURL+AskServiceListAskProjectsProcedure,
+			connect.WithSchema(askServiceMethods.ByName("ListAskProjects")),
+			connect.WithClientOptions(opts...),
+		),
+		getAskProject: connect.NewClient[api.GetAskProjectRequest, api.AskProject](
+			httpClient,
+			baseURL+AskServiceGetAskProjectProcedure,
+			connect.WithSchema(askServiceMethods.ByName("GetAskProject")),
+			connect.WithClientOptions(opts...),
+		),
+		createAskProject: connect.NewClient[api.CreateAskProjectRequest, api.AskProject](
+			httpClient,
+			baseURL+AskServiceCreateAskProjectProcedure,
+			connect.WithSchema(askServiceMethods.ByName("CreateAskProject")),
+			connect.WithClientOptions(opts...),
+		),
+		updateAskProject: connect.NewClient[api.UpdateAskProjectRequest, api.AskProject](
+			httpClient,
+			baseURL+AskServiceUpdateAskProjectProcedure,
+			connect.WithSchema(askServiceMethods.ByName("UpdateAskProject")),
+			connect.WithClientOptions(opts...),
+		),
+		deleteAskProject: connect.NewClient[api.DeleteAskProjectRequest, emptypb.Empty](
+			httpClient,
+			baseURL+AskServiceDeleteAskProjectProcedure,
+			connect.WithSchema(askServiceMethods.ByName("DeleteAskProject")),
+			connect.WithClientOptions(opts...),
+		),
+		refreshAskProjectMemory: connect.NewClient[api.RefreshAskProjectMemoryRequest, api.AskProject](
+			httpClient,
+			baseURL+AskServiceRefreshAskProjectMemoryProcedure,
+			connect.WithSchema(askServiceMethods.ByName("RefreshAskProjectMemory")),
+			connect.WithClientOptions(opts...),
+		),
+		listAskConversations: connect.NewClient[api.ListAskConversationsRequest, api.ListAskConversationsResponse](
+			httpClient,
+			baseURL+AskServiceListAskConversationsProcedure,
+			connect.WithSchema(askServiceMethods.ByName("ListAskConversations")),
+			connect.WithClientOptions(opts...),
+		),
+		getAskConversation: connect.NewClient[api.GetAskConversationRequest, api.AskConversation](
+			httpClient,
+			baseURL+AskServiceGetAskConversationProcedure,
+			connect.WithSchema(askServiceMethods.ByName("GetAskConversation")),
+			connect.WithClientOptions(opts...),
+		),
+		createAskConversation: connect.NewClient[api.CreateAskConversationRequest, api.AskConversation](
+			httpClient,
+			baseURL+AskServiceCreateAskConversationProcedure,
+			connect.WithSchema(askServiceMethods.ByName("CreateAskConversation")),
+			connect.WithClientOptions(opts...),
+		),
+		updateAskConversation: connect.NewClient[api.UpdateAskConversationRequest, api.AskConversation](
+			httpClient,
+			baseURL+AskServiceUpdateAskConversationProcedure,
+			connect.WithSchema(askServiceMethods.ByName("UpdateAskConversation")),
+			connect.WithClientOptions(opts...),
+		),
+		deleteAskConversation: connect.NewClient[api.DeleteAskConversationRequest, emptypb.Empty](
+			httpClient,
+			baseURL+AskServiceDeleteAskConversationProcedure,
+			connect.WithSchema(askServiceMethods.ByName("DeleteAskConversation")),
+			connect.WithClientOptions(opts...),
+		),
+		appendAskConversationTurn: connect.NewClient[api.AppendAskConversationTurnRequest, api.AskConversation](
+			httpClient,
+			baseURL+AskServiceAppendAskConversationTurnProcedure,
+			connect.WithSchema(askServiceMethods.ByName("AppendAskConversationTurn")),
+			connect.WithClientOptions(opts...),
+		),
 		askMemos: connect.NewClient[api.AskMemosRequest, api.AskMemosResponse](
 			httpClient,
 			baseURL+AskServiceAskMemosProcedure,
@@ -73,7 +216,79 @@ func NewAskServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...
 
 // askServiceClient implements AskServiceClient.
 type askServiceClient struct {
-	askMemos *connect.Client[api.AskMemosRequest, api.AskMemosResponse]
+	listAskProjects           *connect.Client[api.ListAskProjectsRequest, api.ListAskProjectsResponse]
+	getAskProject             *connect.Client[api.GetAskProjectRequest, api.AskProject]
+	createAskProject          *connect.Client[api.CreateAskProjectRequest, api.AskProject]
+	updateAskProject          *connect.Client[api.UpdateAskProjectRequest, api.AskProject]
+	deleteAskProject          *connect.Client[api.DeleteAskProjectRequest, emptypb.Empty]
+	refreshAskProjectMemory   *connect.Client[api.RefreshAskProjectMemoryRequest, api.AskProject]
+	listAskConversations      *connect.Client[api.ListAskConversationsRequest, api.ListAskConversationsResponse]
+	getAskConversation        *connect.Client[api.GetAskConversationRequest, api.AskConversation]
+	createAskConversation     *connect.Client[api.CreateAskConversationRequest, api.AskConversation]
+	updateAskConversation     *connect.Client[api.UpdateAskConversationRequest, api.AskConversation]
+	deleteAskConversation     *connect.Client[api.DeleteAskConversationRequest, emptypb.Empty]
+	appendAskConversationTurn *connect.Client[api.AppendAskConversationTurnRequest, api.AskConversation]
+	askMemos                  *connect.Client[api.AskMemosRequest, api.AskMemosResponse]
+}
+
+// ListAskProjects calls memos.api.AskService.ListAskProjects.
+func (c *askServiceClient) ListAskProjects(ctx context.Context, req *connect.Request[api.ListAskProjectsRequest]) (*connect.Response[api.ListAskProjectsResponse], error) {
+	return c.listAskProjects.CallUnary(ctx, req)
+}
+
+// GetAskProject calls memos.api.AskService.GetAskProject.
+func (c *askServiceClient) GetAskProject(ctx context.Context, req *connect.Request[api.GetAskProjectRequest]) (*connect.Response[api.AskProject], error) {
+	return c.getAskProject.CallUnary(ctx, req)
+}
+
+// CreateAskProject calls memos.api.AskService.CreateAskProject.
+func (c *askServiceClient) CreateAskProject(ctx context.Context, req *connect.Request[api.CreateAskProjectRequest]) (*connect.Response[api.AskProject], error) {
+	return c.createAskProject.CallUnary(ctx, req)
+}
+
+// UpdateAskProject calls memos.api.AskService.UpdateAskProject.
+func (c *askServiceClient) UpdateAskProject(ctx context.Context, req *connect.Request[api.UpdateAskProjectRequest]) (*connect.Response[api.AskProject], error) {
+	return c.updateAskProject.CallUnary(ctx, req)
+}
+
+// DeleteAskProject calls memos.api.AskService.DeleteAskProject.
+func (c *askServiceClient) DeleteAskProject(ctx context.Context, req *connect.Request[api.DeleteAskProjectRequest]) (*connect.Response[emptypb.Empty], error) {
+	return c.deleteAskProject.CallUnary(ctx, req)
+}
+
+// RefreshAskProjectMemory calls memos.api.AskService.RefreshAskProjectMemory.
+func (c *askServiceClient) RefreshAskProjectMemory(ctx context.Context, req *connect.Request[api.RefreshAskProjectMemoryRequest]) (*connect.Response[api.AskProject], error) {
+	return c.refreshAskProjectMemory.CallUnary(ctx, req)
+}
+
+// ListAskConversations calls memos.api.AskService.ListAskConversations.
+func (c *askServiceClient) ListAskConversations(ctx context.Context, req *connect.Request[api.ListAskConversationsRequest]) (*connect.Response[api.ListAskConversationsResponse], error) {
+	return c.listAskConversations.CallUnary(ctx, req)
+}
+
+// GetAskConversation calls memos.api.AskService.GetAskConversation.
+func (c *askServiceClient) GetAskConversation(ctx context.Context, req *connect.Request[api.GetAskConversationRequest]) (*connect.Response[api.AskConversation], error) {
+	return c.getAskConversation.CallUnary(ctx, req)
+}
+
+// CreateAskConversation calls memos.api.AskService.CreateAskConversation.
+func (c *askServiceClient) CreateAskConversation(ctx context.Context, req *connect.Request[api.CreateAskConversationRequest]) (*connect.Response[api.AskConversation], error) {
+	return c.createAskConversation.CallUnary(ctx, req)
+}
+
+// UpdateAskConversation calls memos.api.AskService.UpdateAskConversation.
+func (c *askServiceClient) UpdateAskConversation(ctx context.Context, req *connect.Request[api.UpdateAskConversationRequest]) (*connect.Response[api.AskConversation], error) {
+	return c.updateAskConversation.CallUnary(ctx, req)
+}
+
+// DeleteAskConversation calls memos.api.AskService.DeleteAskConversation.
+func (c *askServiceClient) DeleteAskConversation(ctx context.Context, req *connect.Request[api.DeleteAskConversationRequest]) (*connect.Response[emptypb.Empty], error) {
+	return c.deleteAskConversation.CallUnary(ctx, req)
+}
+
+// AppendAskConversationTurn calls memos.api.AskService.AppendAskConversationTurn.
+func (c *askServiceClient) AppendAskConversationTurn(ctx context.Context, req *connect.Request[api.AppendAskConversationTurnRequest]) (*connect.Response[api.AskConversation], error) {
+	return c.appendAskConversationTurn.CallUnary(ctx, req)
 }
 
 // AskMemos calls memos.api.AskService.AskMemos.
@@ -83,6 +298,40 @@ func (c *askServiceClient) AskMemos(ctx context.Context, req *connect.Request[ap
 
 // AskServiceHandler is an implementation of the memos.api.AskService service.
 type AskServiceHandler interface {
+	// ListAskProjects lists the authenticated caller's projects, most recently
+	// updated first.
+	ListAskProjects(context.Context, *connect.Request[api.ListAskProjectsRequest]) (*connect.Response[api.ListAskProjectsResponse], error)
+	// GetAskProject gets one of the authenticated caller's projects.
+	GetAskProject(context.Context, *connect.Request[api.GetAskProjectRequest]) (*connect.Response[api.AskProject], error)
+	// CreateAskProject creates a project with the authenticated caller as its
+	// owner.
+	CreateAskProject(context.Context, *connect.Request[api.CreateAskProjectRequest]) (*connect.Response[api.AskProject], error)
+	// UpdateAskProject updates a project's title or shared memory.
+	UpdateAskProject(context.Context, *connect.Request[api.UpdateAskProjectRequest]) (*connect.Response[api.AskProject], error)
+	// DeleteAskProject deletes one of the authenticated caller's projects. Its
+	// conversations are kept and belong to no project afterwards.
+	DeleteAskProject(context.Context, *connect.Request[api.DeleteAskProjectRequest]) (*connect.Response[emptypb.Empty], error)
+	// RefreshAskProjectMemory distills the project's saved conversations and its
+	// current memory into a new shared memory with the configured text model,
+	// then stores it. Requires a configured text model.
+	RefreshAskProjectMemory(context.Context, *connect.Request[api.RefreshAskProjectMemoryRequest]) (*connect.Response[api.AskProject], error)
+	// ListAskConversations lists the authenticated caller's conversations, most
+	// recently updated first.
+	ListAskConversations(context.Context, *connect.Request[api.ListAskConversationsRequest]) (*connect.Response[api.ListAskConversationsResponse], error)
+	// GetAskConversation gets one of the authenticated caller's conversations
+	// with its turns.
+	GetAskConversation(context.Context, *connect.Request[api.GetAskConversationRequest]) (*connect.Response[api.AskConversation], error)
+	// CreateAskConversation creates a conversation with its topic, optional
+	// project and initial turns.
+	CreateAskConversation(context.Context, *connect.Request[api.CreateAskConversationRequest]) (*connect.Response[api.AskConversation], error)
+	// UpdateAskConversation updates a conversation's topic or project.
+	UpdateAskConversation(context.Context, *connect.Request[api.UpdateAskConversationRequest]) (*connect.Response[api.AskConversation], error)
+	// DeleteAskConversation deletes one of the authenticated caller's
+	// conversations.
+	DeleteAskConversation(context.Context, *connect.Request[api.DeleteAskConversationRequest]) (*connect.Response[emptypb.Empty], error)
+	// AppendAskConversationTurn appends one saved turn to a conversation and
+	// returns the updated conversation.
+	AppendAskConversationTurn(context.Context, *connect.Request[api.AppendAskConversationTurnRequest]) (*connect.Response[api.AskConversation], error)
 	// AskMemos retrieves the memos that bear on a question and answers it from
 	// them, streaming the answer as it is written. Requires authentication, an
 	// embedding model for retrieval, and a text model for the answer.
@@ -102,6 +351,78 @@ type AskServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewAskServiceHandler(svc AskServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	askServiceMethods := api.File_api_ask_service_proto.Services().ByName("AskService").Methods()
+	askServiceListAskProjectsHandler := connect.NewUnaryHandler(
+		AskServiceListAskProjectsProcedure,
+		svc.ListAskProjects,
+		connect.WithSchema(askServiceMethods.ByName("ListAskProjects")),
+		connect.WithHandlerOptions(opts...),
+	)
+	askServiceGetAskProjectHandler := connect.NewUnaryHandler(
+		AskServiceGetAskProjectProcedure,
+		svc.GetAskProject,
+		connect.WithSchema(askServiceMethods.ByName("GetAskProject")),
+		connect.WithHandlerOptions(opts...),
+	)
+	askServiceCreateAskProjectHandler := connect.NewUnaryHandler(
+		AskServiceCreateAskProjectProcedure,
+		svc.CreateAskProject,
+		connect.WithSchema(askServiceMethods.ByName("CreateAskProject")),
+		connect.WithHandlerOptions(opts...),
+	)
+	askServiceUpdateAskProjectHandler := connect.NewUnaryHandler(
+		AskServiceUpdateAskProjectProcedure,
+		svc.UpdateAskProject,
+		connect.WithSchema(askServiceMethods.ByName("UpdateAskProject")),
+		connect.WithHandlerOptions(opts...),
+	)
+	askServiceDeleteAskProjectHandler := connect.NewUnaryHandler(
+		AskServiceDeleteAskProjectProcedure,
+		svc.DeleteAskProject,
+		connect.WithSchema(askServiceMethods.ByName("DeleteAskProject")),
+		connect.WithHandlerOptions(opts...),
+	)
+	askServiceRefreshAskProjectMemoryHandler := connect.NewUnaryHandler(
+		AskServiceRefreshAskProjectMemoryProcedure,
+		svc.RefreshAskProjectMemory,
+		connect.WithSchema(askServiceMethods.ByName("RefreshAskProjectMemory")),
+		connect.WithHandlerOptions(opts...),
+	)
+	askServiceListAskConversationsHandler := connect.NewUnaryHandler(
+		AskServiceListAskConversationsProcedure,
+		svc.ListAskConversations,
+		connect.WithSchema(askServiceMethods.ByName("ListAskConversations")),
+		connect.WithHandlerOptions(opts...),
+	)
+	askServiceGetAskConversationHandler := connect.NewUnaryHandler(
+		AskServiceGetAskConversationProcedure,
+		svc.GetAskConversation,
+		connect.WithSchema(askServiceMethods.ByName("GetAskConversation")),
+		connect.WithHandlerOptions(opts...),
+	)
+	askServiceCreateAskConversationHandler := connect.NewUnaryHandler(
+		AskServiceCreateAskConversationProcedure,
+		svc.CreateAskConversation,
+		connect.WithSchema(askServiceMethods.ByName("CreateAskConversation")),
+		connect.WithHandlerOptions(opts...),
+	)
+	askServiceUpdateAskConversationHandler := connect.NewUnaryHandler(
+		AskServiceUpdateAskConversationProcedure,
+		svc.UpdateAskConversation,
+		connect.WithSchema(askServiceMethods.ByName("UpdateAskConversation")),
+		connect.WithHandlerOptions(opts...),
+	)
+	askServiceDeleteAskConversationHandler := connect.NewUnaryHandler(
+		AskServiceDeleteAskConversationProcedure,
+		svc.DeleteAskConversation,
+		connect.WithSchema(askServiceMethods.ByName("DeleteAskConversation")),
+		connect.WithHandlerOptions(opts...),
+	)
+	askServiceAppendAskConversationTurnHandler := connect.NewUnaryHandler(
+		AskServiceAppendAskConversationTurnProcedure,
+		svc.AppendAskConversationTurn,
+		connect.WithSchema(askServiceMethods.ByName("AppendAskConversationTurn")),
+		connect.WithHandlerOptions(opts...),
+	)
 	askServiceAskMemosHandler := connect.NewServerStreamHandler(
 		AskServiceAskMemosProcedure,
 		svc.AskMemos,
@@ -110,6 +431,30 @@ func NewAskServiceHandler(svc AskServiceHandler, opts ...connect.HandlerOption) 
 	)
 	return "/memos.api.AskService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
+		case AskServiceListAskProjectsProcedure:
+			askServiceListAskProjectsHandler.ServeHTTP(w, r)
+		case AskServiceGetAskProjectProcedure:
+			askServiceGetAskProjectHandler.ServeHTTP(w, r)
+		case AskServiceCreateAskProjectProcedure:
+			askServiceCreateAskProjectHandler.ServeHTTP(w, r)
+		case AskServiceUpdateAskProjectProcedure:
+			askServiceUpdateAskProjectHandler.ServeHTTP(w, r)
+		case AskServiceDeleteAskProjectProcedure:
+			askServiceDeleteAskProjectHandler.ServeHTTP(w, r)
+		case AskServiceRefreshAskProjectMemoryProcedure:
+			askServiceRefreshAskProjectMemoryHandler.ServeHTTP(w, r)
+		case AskServiceListAskConversationsProcedure:
+			askServiceListAskConversationsHandler.ServeHTTP(w, r)
+		case AskServiceGetAskConversationProcedure:
+			askServiceGetAskConversationHandler.ServeHTTP(w, r)
+		case AskServiceCreateAskConversationProcedure:
+			askServiceCreateAskConversationHandler.ServeHTTP(w, r)
+		case AskServiceUpdateAskConversationProcedure:
+			askServiceUpdateAskConversationHandler.ServeHTTP(w, r)
+		case AskServiceDeleteAskConversationProcedure:
+			askServiceDeleteAskConversationHandler.ServeHTTP(w, r)
+		case AskServiceAppendAskConversationTurnProcedure:
+			askServiceAppendAskConversationTurnHandler.ServeHTTP(w, r)
 		case AskServiceAskMemosProcedure:
 			askServiceAskMemosHandler.ServeHTTP(w, r)
 		default:
@@ -120,6 +465,54 @@ func NewAskServiceHandler(svc AskServiceHandler, opts ...connect.HandlerOption) 
 
 // UnimplementedAskServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedAskServiceHandler struct{}
+
+func (UnimplementedAskServiceHandler) ListAskProjects(context.Context, *connect.Request[api.ListAskProjectsRequest]) (*connect.Response[api.ListAskProjectsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.AskService.ListAskProjects is not implemented"))
+}
+
+func (UnimplementedAskServiceHandler) GetAskProject(context.Context, *connect.Request[api.GetAskProjectRequest]) (*connect.Response[api.AskProject], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.AskService.GetAskProject is not implemented"))
+}
+
+func (UnimplementedAskServiceHandler) CreateAskProject(context.Context, *connect.Request[api.CreateAskProjectRequest]) (*connect.Response[api.AskProject], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.AskService.CreateAskProject is not implemented"))
+}
+
+func (UnimplementedAskServiceHandler) UpdateAskProject(context.Context, *connect.Request[api.UpdateAskProjectRequest]) (*connect.Response[api.AskProject], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.AskService.UpdateAskProject is not implemented"))
+}
+
+func (UnimplementedAskServiceHandler) DeleteAskProject(context.Context, *connect.Request[api.DeleteAskProjectRequest]) (*connect.Response[emptypb.Empty], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.AskService.DeleteAskProject is not implemented"))
+}
+
+func (UnimplementedAskServiceHandler) RefreshAskProjectMemory(context.Context, *connect.Request[api.RefreshAskProjectMemoryRequest]) (*connect.Response[api.AskProject], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.AskService.RefreshAskProjectMemory is not implemented"))
+}
+
+func (UnimplementedAskServiceHandler) ListAskConversations(context.Context, *connect.Request[api.ListAskConversationsRequest]) (*connect.Response[api.ListAskConversationsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.AskService.ListAskConversations is not implemented"))
+}
+
+func (UnimplementedAskServiceHandler) GetAskConversation(context.Context, *connect.Request[api.GetAskConversationRequest]) (*connect.Response[api.AskConversation], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.AskService.GetAskConversation is not implemented"))
+}
+
+func (UnimplementedAskServiceHandler) CreateAskConversation(context.Context, *connect.Request[api.CreateAskConversationRequest]) (*connect.Response[api.AskConversation], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.AskService.CreateAskConversation is not implemented"))
+}
+
+func (UnimplementedAskServiceHandler) UpdateAskConversation(context.Context, *connect.Request[api.UpdateAskConversationRequest]) (*connect.Response[api.AskConversation], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.AskService.UpdateAskConversation is not implemented"))
+}
+
+func (UnimplementedAskServiceHandler) DeleteAskConversation(context.Context, *connect.Request[api.DeleteAskConversationRequest]) (*connect.Response[emptypb.Empty], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.AskService.DeleteAskConversation is not implemented"))
+}
+
+func (UnimplementedAskServiceHandler) AppendAskConversationTurn(context.Context, *connect.Request[api.AppendAskConversationTurnRequest]) (*connect.Response[api.AskConversation], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.AskService.AppendAskConversationTurn is not implemented"))
+}
 
 func (UnimplementedAskServiceHandler) AskMemos(context.Context, *connect.Request[api.AskMemosRequest], *connect.ServerStream[api.AskMemosResponse]) error {
 	return connect.NewError(connect.CodeUnimplemented, errors.New("memos.api.AskService.AskMemos is not implemented"))

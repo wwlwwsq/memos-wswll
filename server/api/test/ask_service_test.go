@@ -42,14 +42,15 @@ type fakeChatRequest struct {
 type fakeAnswerer struct {
 	server *httptest.Server
 
-	mu       sync.Mutex
-	reply    string
-	failure  int
-	requests []fakeChatRequest
+	mu        sync.Mutex
+	reply     string
+	jsonReply string
+	failure   int
+	requests  []fakeChatRequest
 }
 
 func newFakeAnswerer(t *testing.T) *fakeAnswerer {
-	f := &fakeAnswerer{reply: "The notes mention it [1]."}
+	f := &fakeAnswerer{reply: "The notes mention it [1].", jsonReply: `{"memory":"- 用户喜欢手冲咖啡"}`}
 	f.server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		require.Equal(t, "/v1/chat/completions", r.URL.Path)
 		var request fakeChatRequest
@@ -58,10 +59,24 @@ func newFakeAnswerer(t *testing.T) *fakeAnswerer {
 		f.requests = append(f.requests, request)
 		failure := f.failure
 		reply := f.reply
+		jsonReply := f.jsonReply
 		f.mu.Unlock()
 		if failure != 0 {
 			w.WriteHeader(failure)
 			_, _ = w.Write([]byte(`{"error":{"message":"provider failed"}}`))
+			return
+		}
+		if !request.Stream {
+			w.Header().Set("Content-Type", "application/json")
+			payload, err := json.Marshal(map[string]any{
+				"id":      "chatcmpl-1",
+				"object":  "chat.completion",
+				"created": 1,
+				"model":   request.Model,
+				"choices": []map[string]any{{"index": 0, "message": map[string]any{"role": "assistant", "content": jsonReply}, "finish_reason": "stop"}},
+			})
+			require.NoError(t, err)
+			_, _ = w.Write(payload)
 			return
 		}
 		w.Header().Set("Content-Type", "text/event-stream")
@@ -91,6 +106,12 @@ func (f *fakeAnswerer) setReply(reply string) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.reply = reply
+}
+
+func (f *fakeAnswerer) setJSONReply(reply string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.jsonReply = reply
 }
 
 func (f *fakeAnswerer) setFailure(statusCode int) {
@@ -138,8 +159,13 @@ type askResult struct {
 }
 
 func ask(ts *TestService, ctx context.Context, query string) askResult {
+	return askWithHistory(ts, ctx, query, nil)
+}
+
+func askWithHistory(ts *TestService, ctx context.Context, query string, history []*apipb.AskHistoryTurn) askResult {
 	result := askResult{}
-	result.err = ts.Service.AskMemos(ctx, &apipb.AskMemosRequest{Query: query}, func(response *apipb.AskMemosResponse) error {
+	request := &apipb.AskMemosRequest{Query: query, History: history}
+	result.err = ts.Service.AskMemos(ctx, request, func(response *apipb.AskMemosResponse) error {
 		result.events = append(result.events, response)
 		switch event := response.Event.(type) {
 		case *apipb.AskMemosResponse_Evidence:
@@ -291,6 +317,24 @@ func TestAskMemos(t *testing.T) {
 		require.Equal(t, "I could not find anything about that.", result.answer)
 		require.Equal(t, apipb.AskStatus_ASK_STATUS_UNCITED_ANSWER, result.conclusion.Status)
 		require.Empty(t, result.conclusion.CitedNumbers)
+	})
+
+	t.Run("uses earlier turns to retrieve and understand a follow-up", func(t *testing.T) {
+		answerer.setReply("You visited Kyoto temples [1].")
+		result := askWithHistory(ts, aliceCtx, "qxzv", []*apipb.AskHistoryTurn{
+			{Question: "kyoto", Answer: "You wrote about Kyoto temples [1]."},
+			{Question: "   ", Answer: "ignored question"},
+			{Question: "ignored answer", Answer: "   "},
+		})
+		require.NoError(t, result.err)
+		require.NotNil(t, result.conclusion)
+		require.Equal(t, apipb.AskStatus_ASK_STATUS_ANSWERED, result.conclusion.Status)
+		require.NotEmpty(t, result.evidence, "the earlier question brings in the notes the follow-up is about")
+		request := answerer.lastRequest()
+		require.Len(t, request.Messages, 2)
+		input := request.Messages[1].Content
+		require.Contains(t, input, "Conversation so far:\nUser: kyoto\nAssistant: You wrote about Kyoto temples.\n\nQuestion: qxzv")
+		require.NotContains(t, input, "ignored")
 	})
 
 	t.Run("reports provider failures with a reason", func(t *testing.T) {

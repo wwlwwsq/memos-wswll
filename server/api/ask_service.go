@@ -37,6 +37,15 @@ func (s *APIService) AskMemos(ctx context.Context, request *apipb.AskMemosReques
 	if query == "" || utf8.RuneCountInString(query) > maxSemanticSearchQueryLength {
 		return status.Errorf(codes.InvalidArgument, "provide a query of 1 to %d characters", maxSemanticSearchQueryLength)
 	}
+	history := askHistoryFromProto(request.GetHistory())
+	projectMemory := ""
+	if projectName := strings.TrimSpace(request.GetProject()); projectName != "" {
+		project, err := s.resolveAskProject(ctx, user.ID, projectName)
+		if err != nil {
+			return err
+		}
+		projectMemory = project.Memory
+	}
 	setting, err := s.Store.GetInstanceAISetting(ctx)
 	if err != nil {
 		return status.Errorf(codes.Internal, "failed to get AI settings")
@@ -82,17 +91,22 @@ func (s *APIService) AskMemos(ctx context.Context, request *apipb.AskMemosReques
 		candidates = append(candidates, memo.ID)
 	}
 
+	// A follow-up is embedded and keyword-matched together with the recent
+	// questions and the project's shared memory so the notes they were about
+	// are still in play.
+	retrievalQuery := memoqa.RetrievalQuery(query, history, projectMemory)
+
 	// Only a question that reaches the provider spends the budget. The vector
 	// leg embeds the query unless it was embedded in the last few minutes; the
 	// text leg is charged below when it is about to run.
 	charged := false
-	vector, cached := s.MemoEmbedding.CachedQuery(embedConfig, query)
+	vector, cached := s.MemoEmbedding.CachedQuery(embedConfig, retrievalQuery)
 	if !cached {
 		if err := s.throttleAndCharge(ratelimit.ScopeAskUser, userKey(user.ID), 1); err != nil {
 			return err
 		}
 		charged = true
-		vector, err = s.MemoEmbedding.EmbedQuery(ctx, embedConfig, query)
+		vector, err = s.MemoEmbedding.EmbedQuery(ctx, embedConfig, retrievalQuery)
 		if err != nil {
 			return s.askProviderError(ctx, "ask_retrieval", embedConfig.Provider, embedConfig.Model, "failed to search memos: ", err)
 		}
@@ -103,7 +117,7 @@ func (s *APIService) AskMemos(ctx context.Context, request *apipb.AskMemosReques
 	}
 	vectorIDs = vectorIDs[:min(len(vectorIDs), maxRetrievalLeg)]
 
-	keywordScored := memoqa.RankKeyword(query, documents)
+	keywordScored := memoqa.RankKeyword(retrievalQuery, documents)
 	keywordIDs := make([]int32, 0, min(len(keywordScored), maxRetrievalLeg))
 	for _, scored := range keywordScored {
 		if len(keywordIDs) == maxRetrievalLeg {
@@ -125,7 +139,7 @@ func (s *APIService) AskMemos(ctx context.Context, request *apipb.AskMemosReques
 		return status.Errorf(codes.Internal, "failed to send answer stream")
 	}
 
-	prompt := memoqa.BuildPrompt(query, evidence)
+	prompt := memoqa.BuildPrompt(query, history, evidence, projectMemory)
 	var answer strings.Builder
 	var sendErr error
 	err = ai.StreamText(ctx, textProvider, textConfig.GetModel(), prompt.Instruction, prompt.Input, func(delta string) error {
@@ -173,6 +187,29 @@ func (s *APIService) askProviderError(ctx context.Context, operation string, pro
 
 func noRelevantMemosConclusion() *apipb.AskConclusion {
 	return &apipb.AskConclusion{Status: apipb.AskStatus_ASK_STATUS_NO_RELEVANT_MEMOS}
+}
+
+// askHistoryFromProto keeps the recent usable exchanges and drops empty ones.
+func askHistoryFromProto(items []*apipb.AskHistoryTurn) []memoqa.Turn {
+	if len(items) == 0 {
+		return nil
+	}
+	history := make([]memoqa.Turn, 0, len(items))
+	for _, item := range items {
+		if item == nil {
+			continue
+		}
+		question := strings.TrimSpace(item.GetQuestion())
+		answer := strings.TrimSpace(item.GetAnswer())
+		if question == "" || answer == "" {
+			continue
+		}
+		history = append(history, memoqa.Turn{Question: question, Answer: answer})
+	}
+	if len(history) > memoqa.MaxHistoryTurns {
+		history = history[len(history)-memoqa.MaxHistoryTurns:]
+	}
+	return history
 }
 
 func buildEvidenceEvent(evidence []memoqa.Evidence, memosByID map[int32]*store.Memo) *apipb.AskEvidenceEvent {

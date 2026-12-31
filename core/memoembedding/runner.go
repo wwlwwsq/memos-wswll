@@ -467,13 +467,13 @@ func (r *Runner) EmbedQuery(ctx context.Context, cfg Config, query string) ([]fl
 	return vector, nil
 }
 
-// Rank returns the candidates at least MinScore close to the query embedding,
-// closest first. A memo not indexed yet is left out.
+// Rank returns the candidates at least as close as the model's calibrated
+// similarity floor, closest first. A memo not indexed yet is left out.
 func (r *Runner) Rank(ctx context.Context, cfg Config, query []float32, candidates []int32) ([]int32, error) {
 	if err := r.index.ensure(ctx, r.store, cfg.Identity); err != nil {
 		return nil, err
 	}
-	return r.index.rank(cfg.Identity, query, candidates, MinScore), nil
+	return r.index.rank(cfg.Identity, query, candidates, MinScoreForModel(cfg.Model)), nil
 }
 
 // Status reports the progress of the index for the capability cfg, or for

@@ -23,3 +23,15 @@ export const splitAnswerCitations = (answer: string, evidenceCount: number): Ans
   if (cursor < answer.length) segments.push({ type: "text", text: answer.slice(cursor) });
   return segments;
 };
+
+/**
+ * Turns an answer into plain text for read-aloud playback: citation markers
+ * and Markdown emphasis would otherwise be spoken as symbols.
+ */
+export const speakableAnswer = (answer: string): string =>
+  answer
+    .replace(citationPattern, "")
+    .replace(/[*`#]+/g, " ")
+    .replace(/\s+/g, " ")
+    .replace(/\s+([,.!?;:，。！？；：])/g, "$1")
+    .trim();

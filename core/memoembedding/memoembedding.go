@@ -32,11 +32,26 @@ const textVersion = 1
 const maxTextRunes = 2000
 
 // MinScore is the least closeness, as a cosine similarity, at which a memo
-// counts as related to a query.
+// counts as related to a query when the model has no calibrated value.
 //
 // It is provisional: closeness scales differ per model, and the value needs
 // checking against real memos for each suggested model.
 const MinScore = 0.3
+
+// qwen3EmbeddingMinScore is the floor calibrated for the Qwen3-Embedding
+// family on Chinese notes: unrelated questions stayed below 0.48 across two
+// query sets, while direct questions scored up to 0.91. Short paraphrases
+// below the floor remain reachable through the keyword leg.
+const qwen3EmbeddingMinScore = 0.5
+
+// MinScoreForModel returns the similarity floor for an embedding model.
+// Models without their own calibration use the default MinScore.
+func MinScoreForModel(model string) float32 {
+	if strings.HasPrefix(strings.ToLower(strings.TrimSpace(model)), "qwen3-embedding") {
+		return qwen3EmbeddingMinScore
+	}
+	return MinScore
+}
 
 // Config is the embedding capability as the instance has it set.
 type Config struct {

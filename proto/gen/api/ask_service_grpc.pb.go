@@ -11,6 +11,7 @@ import (
 	grpc "google.golang.org/grpc"
 	codes "google.golang.org/grpc/codes"
 	status "google.golang.org/grpc/status"
+	emptypb "google.golang.org/protobuf/types/known/emptypb"
 )
 
 // This is a compile-time assertion to ensure that this generated file
@@ -19,7 +20,19 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	AskService_AskMemos_FullMethodName = "/memos.api.AskService/AskMemos"
+	AskService_ListAskProjects_FullMethodName           = "/memos.api.AskService/ListAskProjects"
+	AskService_GetAskProject_FullMethodName             = "/memos.api.AskService/GetAskProject"
+	AskService_CreateAskProject_FullMethodName          = "/memos.api.AskService/CreateAskProject"
+	AskService_UpdateAskProject_FullMethodName          = "/memos.api.AskService/UpdateAskProject"
+	AskService_DeleteAskProject_FullMethodName          = "/memos.api.AskService/DeleteAskProject"
+	AskService_RefreshAskProjectMemory_FullMethodName   = "/memos.api.AskService/RefreshAskProjectMemory"
+	AskService_ListAskConversations_FullMethodName      = "/memos.api.AskService/ListAskConversations"
+	AskService_GetAskConversation_FullMethodName        = "/memos.api.AskService/GetAskConversation"
+	AskService_CreateAskConversation_FullMethodName     = "/memos.api.AskService/CreateAskConversation"
+	AskService_UpdateAskConversation_FullMethodName     = "/memos.api.AskService/UpdateAskConversation"
+	AskService_DeleteAskConversation_FullMethodName     = "/memos.api.AskService/DeleteAskConversation"
+	AskService_AppendAskConversationTurn_FullMethodName = "/memos.api.AskService/AppendAskConversationTurn"
+	AskService_AskMemos_FullMethodName                  = "/memos.api.AskService/AskMemos"
 )
 
 // AskServiceClient is the client API for AskService service.
@@ -27,8 +40,44 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 //
 // AskService answers questions from the memos a caller can read, with
-// citations to the notes the answer is drawn from.
+// citations to the notes the answer is drawn from. It also keeps the caller's
+// Ask conversations and projects, which group conversations and share a
+// distilled memory across them.
 type AskServiceClient interface {
+	// ListAskProjects lists the authenticated caller's projects, most recently
+	// updated first.
+	ListAskProjects(ctx context.Context, in *ListAskProjectsRequest, opts ...grpc.CallOption) (*ListAskProjectsResponse, error)
+	// GetAskProject gets one of the authenticated caller's projects.
+	GetAskProject(ctx context.Context, in *GetAskProjectRequest, opts ...grpc.CallOption) (*AskProject, error)
+	// CreateAskProject creates a project with the authenticated caller as its
+	// owner.
+	CreateAskProject(ctx context.Context, in *CreateAskProjectRequest, opts ...grpc.CallOption) (*AskProject, error)
+	// UpdateAskProject updates a project's title or shared memory.
+	UpdateAskProject(ctx context.Context, in *UpdateAskProjectRequest, opts ...grpc.CallOption) (*AskProject, error)
+	// DeleteAskProject deletes one of the authenticated caller's projects. Its
+	// conversations are kept and belong to no project afterwards.
+	DeleteAskProject(ctx context.Context, in *DeleteAskProjectRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	// RefreshAskProjectMemory distills the project's saved conversations and its
+	// current memory into a new shared memory with the configured text model,
+	// then stores it. Requires a configured text model.
+	RefreshAskProjectMemory(ctx context.Context, in *RefreshAskProjectMemoryRequest, opts ...grpc.CallOption) (*AskProject, error)
+	// ListAskConversations lists the authenticated caller's conversations, most
+	// recently updated first.
+	ListAskConversations(ctx context.Context, in *ListAskConversationsRequest, opts ...grpc.CallOption) (*ListAskConversationsResponse, error)
+	// GetAskConversation gets one of the authenticated caller's conversations
+	// with its turns.
+	GetAskConversation(ctx context.Context, in *GetAskConversationRequest, opts ...grpc.CallOption) (*AskConversation, error)
+	// CreateAskConversation creates a conversation with its topic, optional
+	// project and initial turns.
+	CreateAskConversation(ctx context.Context, in *CreateAskConversationRequest, opts ...grpc.CallOption) (*AskConversation, error)
+	// UpdateAskConversation updates a conversation's topic or project.
+	UpdateAskConversation(ctx context.Context, in *UpdateAskConversationRequest, opts ...grpc.CallOption) (*AskConversation, error)
+	// DeleteAskConversation deletes one of the authenticated caller's
+	// conversations.
+	DeleteAskConversation(ctx context.Context, in *DeleteAskConversationRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	// AppendAskConversationTurn appends one saved turn to a conversation and
+	// returns the updated conversation.
+	AppendAskConversationTurn(ctx context.Context, in *AppendAskConversationTurnRequest, opts ...grpc.CallOption) (*AskConversation, error)
 	// AskMemos retrieves the memos that bear on a question and answers it from
 	// them, streaming the answer as it is written. Requires authentication, an
 	// embedding model for retrieval, and a text model for the answer.
@@ -47,6 +96,126 @@ type askServiceClient struct {
 
 func NewAskServiceClient(cc grpc.ClientConnInterface) AskServiceClient {
 	return &askServiceClient{cc}
+}
+
+func (c *askServiceClient) ListAskProjects(ctx context.Context, in *ListAskProjectsRequest, opts ...grpc.CallOption) (*ListAskProjectsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListAskProjectsResponse)
+	err := c.cc.Invoke(ctx, AskService_ListAskProjects_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *askServiceClient) GetAskProject(ctx context.Context, in *GetAskProjectRequest, opts ...grpc.CallOption) (*AskProject, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AskProject)
+	err := c.cc.Invoke(ctx, AskService_GetAskProject_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *askServiceClient) CreateAskProject(ctx context.Context, in *CreateAskProjectRequest, opts ...grpc.CallOption) (*AskProject, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AskProject)
+	err := c.cc.Invoke(ctx, AskService_CreateAskProject_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *askServiceClient) UpdateAskProject(ctx context.Context, in *UpdateAskProjectRequest, opts ...grpc.CallOption) (*AskProject, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AskProject)
+	err := c.cc.Invoke(ctx, AskService_UpdateAskProject_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *askServiceClient) DeleteAskProject(ctx context.Context, in *DeleteAskProjectRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, AskService_DeleteAskProject_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *askServiceClient) RefreshAskProjectMemory(ctx context.Context, in *RefreshAskProjectMemoryRequest, opts ...grpc.CallOption) (*AskProject, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AskProject)
+	err := c.cc.Invoke(ctx, AskService_RefreshAskProjectMemory_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *askServiceClient) ListAskConversations(ctx context.Context, in *ListAskConversationsRequest, opts ...grpc.CallOption) (*ListAskConversationsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListAskConversationsResponse)
+	err := c.cc.Invoke(ctx, AskService_ListAskConversations_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *askServiceClient) GetAskConversation(ctx context.Context, in *GetAskConversationRequest, opts ...grpc.CallOption) (*AskConversation, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AskConversation)
+	err := c.cc.Invoke(ctx, AskService_GetAskConversation_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *askServiceClient) CreateAskConversation(ctx context.Context, in *CreateAskConversationRequest, opts ...grpc.CallOption) (*AskConversation, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AskConversation)
+	err := c.cc.Invoke(ctx, AskService_CreateAskConversation_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *askServiceClient) UpdateAskConversation(ctx context.Context, in *UpdateAskConversationRequest, opts ...grpc.CallOption) (*AskConversation, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AskConversation)
+	err := c.cc.Invoke(ctx, AskService_UpdateAskConversation_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *askServiceClient) DeleteAskConversation(ctx context.Context, in *DeleteAskConversationRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, AskService_DeleteAskConversation_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *askServiceClient) AppendAskConversationTurn(ctx context.Context, in *AppendAskConversationTurnRequest, opts ...grpc.CallOption) (*AskConversation, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AskConversation)
+	err := c.cc.Invoke(ctx, AskService_AppendAskConversationTurn_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *askServiceClient) AskMemos(ctx context.Context, in *AskMemosRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[AskMemosResponse], error) {
@@ -73,8 +242,44 @@ type AskService_AskMemosClient = grpc.ServerStreamingClient[AskMemosResponse]
 // for forward compatibility.
 //
 // AskService answers questions from the memos a caller can read, with
-// citations to the notes the answer is drawn from.
+// citations to the notes the answer is drawn from. It also keeps the caller's
+// Ask conversations and projects, which group conversations and share a
+// distilled memory across them.
 type AskServiceServer interface {
+	// ListAskProjects lists the authenticated caller's projects, most recently
+	// updated first.
+	ListAskProjects(context.Context, *ListAskProjectsRequest) (*ListAskProjectsResponse, error)
+	// GetAskProject gets one of the authenticated caller's projects.
+	GetAskProject(context.Context, *GetAskProjectRequest) (*AskProject, error)
+	// CreateAskProject creates a project with the authenticated caller as its
+	// owner.
+	CreateAskProject(context.Context, *CreateAskProjectRequest) (*AskProject, error)
+	// UpdateAskProject updates a project's title or shared memory.
+	UpdateAskProject(context.Context, *UpdateAskProjectRequest) (*AskProject, error)
+	// DeleteAskProject deletes one of the authenticated caller's projects. Its
+	// conversations are kept and belong to no project afterwards.
+	DeleteAskProject(context.Context, *DeleteAskProjectRequest) (*emptypb.Empty, error)
+	// RefreshAskProjectMemory distills the project's saved conversations and its
+	// current memory into a new shared memory with the configured text model,
+	// then stores it. Requires a configured text model.
+	RefreshAskProjectMemory(context.Context, *RefreshAskProjectMemoryRequest) (*AskProject, error)
+	// ListAskConversations lists the authenticated caller's conversations, most
+	// recently updated first.
+	ListAskConversations(context.Context, *ListAskConversationsRequest) (*ListAskConversationsResponse, error)
+	// GetAskConversation gets one of the authenticated caller's conversations
+	// with its turns.
+	GetAskConversation(context.Context, *GetAskConversationRequest) (*AskConversation, error)
+	// CreateAskConversation creates a conversation with its topic, optional
+	// project and initial turns.
+	CreateAskConversation(context.Context, *CreateAskConversationRequest) (*AskConversation, error)
+	// UpdateAskConversation updates a conversation's topic or project.
+	UpdateAskConversation(context.Context, *UpdateAskConversationRequest) (*AskConversation, error)
+	// DeleteAskConversation deletes one of the authenticated caller's
+	// conversations.
+	DeleteAskConversation(context.Context, *DeleteAskConversationRequest) (*emptypb.Empty, error)
+	// AppendAskConversationTurn appends one saved turn to a conversation and
+	// returns the updated conversation.
+	AppendAskConversationTurn(context.Context, *AppendAskConversationTurnRequest) (*AskConversation, error)
 	// AskMemos retrieves the memos that bear on a question and answers it from
 	// them, streaming the answer as it is written. Requires authentication, an
 	// embedding model for retrieval, and a text model for the answer.
@@ -95,6 +300,42 @@ type AskServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedAskServiceServer struct{}
 
+func (UnimplementedAskServiceServer) ListAskProjects(context.Context, *ListAskProjectsRequest) (*ListAskProjectsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListAskProjects not implemented")
+}
+func (UnimplementedAskServiceServer) GetAskProject(context.Context, *GetAskProjectRequest) (*AskProject, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetAskProject not implemented")
+}
+func (UnimplementedAskServiceServer) CreateAskProject(context.Context, *CreateAskProjectRequest) (*AskProject, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateAskProject not implemented")
+}
+func (UnimplementedAskServiceServer) UpdateAskProject(context.Context, *UpdateAskProjectRequest) (*AskProject, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateAskProject not implemented")
+}
+func (UnimplementedAskServiceServer) DeleteAskProject(context.Context, *DeleteAskProjectRequest) (*emptypb.Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteAskProject not implemented")
+}
+func (UnimplementedAskServiceServer) RefreshAskProjectMemory(context.Context, *RefreshAskProjectMemoryRequest) (*AskProject, error) {
+	return nil, status.Error(codes.Unimplemented, "method RefreshAskProjectMemory not implemented")
+}
+func (UnimplementedAskServiceServer) ListAskConversations(context.Context, *ListAskConversationsRequest) (*ListAskConversationsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListAskConversations not implemented")
+}
+func (UnimplementedAskServiceServer) GetAskConversation(context.Context, *GetAskConversationRequest) (*AskConversation, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetAskConversation not implemented")
+}
+func (UnimplementedAskServiceServer) CreateAskConversation(context.Context, *CreateAskConversationRequest) (*AskConversation, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateAskConversation not implemented")
+}
+func (UnimplementedAskServiceServer) UpdateAskConversation(context.Context, *UpdateAskConversationRequest) (*AskConversation, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateAskConversation not implemented")
+}
+func (UnimplementedAskServiceServer) DeleteAskConversation(context.Context, *DeleteAskConversationRequest) (*emptypb.Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteAskConversation not implemented")
+}
+func (UnimplementedAskServiceServer) AppendAskConversationTurn(context.Context, *AppendAskConversationTurnRequest) (*AskConversation, error) {
+	return nil, status.Error(codes.Unimplemented, "method AppendAskConversationTurn not implemented")
+}
 func (UnimplementedAskServiceServer) AskMemos(*AskMemosRequest, grpc.ServerStreamingServer[AskMemosResponse]) error {
 	return status.Error(codes.Unimplemented, "method AskMemos not implemented")
 }
@@ -119,6 +360,222 @@ func RegisterAskServiceServer(s grpc.ServiceRegistrar, srv AskServiceServer) {
 	s.RegisterService(&AskService_ServiceDesc, srv)
 }
 
+func _AskService_ListAskProjects_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListAskProjectsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AskServiceServer).ListAskProjects(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AskService_ListAskProjects_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AskServiceServer).ListAskProjects(ctx, req.(*ListAskProjectsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AskService_GetAskProject_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetAskProjectRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AskServiceServer).GetAskProject(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AskService_GetAskProject_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AskServiceServer).GetAskProject(ctx, req.(*GetAskProjectRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AskService_CreateAskProject_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateAskProjectRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AskServiceServer).CreateAskProject(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AskService_CreateAskProject_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AskServiceServer).CreateAskProject(ctx, req.(*CreateAskProjectRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AskService_UpdateAskProject_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateAskProjectRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AskServiceServer).UpdateAskProject(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AskService_UpdateAskProject_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AskServiceServer).UpdateAskProject(ctx, req.(*UpdateAskProjectRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AskService_DeleteAskProject_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteAskProjectRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AskServiceServer).DeleteAskProject(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AskService_DeleteAskProject_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AskServiceServer).DeleteAskProject(ctx, req.(*DeleteAskProjectRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AskService_RefreshAskProjectMemory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RefreshAskProjectMemoryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AskServiceServer).RefreshAskProjectMemory(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AskService_RefreshAskProjectMemory_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AskServiceServer).RefreshAskProjectMemory(ctx, req.(*RefreshAskProjectMemoryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AskService_ListAskConversations_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListAskConversationsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AskServiceServer).ListAskConversations(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AskService_ListAskConversations_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AskServiceServer).ListAskConversations(ctx, req.(*ListAskConversationsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AskService_GetAskConversation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetAskConversationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AskServiceServer).GetAskConversation(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AskService_GetAskConversation_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AskServiceServer).GetAskConversation(ctx, req.(*GetAskConversationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AskService_CreateAskConversation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateAskConversationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AskServiceServer).CreateAskConversation(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AskService_CreateAskConversation_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AskServiceServer).CreateAskConversation(ctx, req.(*CreateAskConversationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AskService_UpdateAskConversation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateAskConversationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AskServiceServer).UpdateAskConversation(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AskService_UpdateAskConversation_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AskServiceServer).UpdateAskConversation(ctx, req.(*UpdateAskConversationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AskService_DeleteAskConversation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteAskConversationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AskServiceServer).DeleteAskConversation(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AskService_DeleteAskConversation_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AskServiceServer).DeleteAskConversation(ctx, req.(*DeleteAskConversationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _AskService_AppendAskConversationTurn_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AppendAskConversationTurnRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AskServiceServer).AppendAskConversationTurn(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AskService_AppendAskConversationTurn_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AskServiceServer).AppendAskConversationTurn(ctx, req.(*AppendAskConversationTurnRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _AskService_AskMemos_Handler(srv interface{}, stream grpc.ServerStream) error {
 	m := new(AskMemosRequest)
 	if err := stream.RecvMsg(m); err != nil {
@@ -136,7 +593,56 @@ type AskService_AskMemosServer = grpc.ServerStreamingServer[AskMemosResponse]
 var AskService_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "memos.api.AskService",
 	HandlerType: (*AskServiceServer)(nil),
-	Methods:     []grpc.MethodDesc{},
+	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "ListAskProjects",
+			Handler:    _AskService_ListAskProjects_Handler,
+		},
+		{
+			MethodName: "GetAskProject",
+			Handler:    _AskService_GetAskProject_Handler,
+		},
+		{
+			MethodName: "CreateAskProject",
+			Handler:    _AskService_CreateAskProject_Handler,
+		},
+		{
+			MethodName: "UpdateAskProject",
+			Handler:    _AskService_UpdateAskProject_Handler,
+		},
+		{
+			MethodName: "DeleteAskProject",
+			Handler:    _AskService_DeleteAskProject_Handler,
+		},
+		{
+			MethodName: "RefreshAskProjectMemory",
+			Handler:    _AskService_RefreshAskProjectMemory_Handler,
+		},
+		{
+			MethodName: "ListAskConversations",
+			Handler:    _AskService_ListAskConversations_Handler,
+		},
+		{
+			MethodName: "GetAskConversation",
+			Handler:    _AskService_GetAskConversation_Handler,
+		},
+		{
+			MethodName: "CreateAskConversation",
+			Handler:    _AskService_CreateAskConversation_Handler,
+		},
+		{
+			MethodName: "UpdateAskConversation",
+			Handler:    _AskService_UpdateAskConversation_Handler,
+		},
+		{
+			MethodName: "DeleteAskConversation",
+			Handler:    _AskService_DeleteAskConversation_Handler,
+		},
+		{
+			MethodName: "AppendAskConversationTurn",
+			Handler:    _AskService_AppendAskConversationTurn_Handler,
+		},
+	},
 	Streams: []grpc.StreamDesc{
 		{
 			StreamName:    "AskMemos",

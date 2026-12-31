@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { splitAnswerCitations } from "@/lib/ask-answer";
+import { speakableAnswer, splitAnswerCitations } from "@/lib/ask-answer";
 
 describe("splitAnswerCitations", () => {
   it("keeps an answer without citations as one text segment", () => {
@@ -43,5 +43,19 @@ describe("splitAnswerCitations", () => {
 
   it("treats every citation as text when there is no evidence", () => {
     expect(splitAnswerCitations("Answer [1].", 0)).toEqual([{ type: "text", text: "Answer [1]." }]);
+  });
+});
+
+describe("speakableAnswer", () => {
+  it("strips citations, markdown markers and extra whitespace", () => {
+    expect(speakableAnswer("  **Kyoto** has temples [1] and tea [2, 3].  ")).toBe("Kyoto has temples and tea.");
+  });
+
+  it("removes spaces left before punctuation", () => {
+    expect(speakableAnswer("Done [1]，然后继续。 [2]")).toBe("Done，然后继续。");
+  });
+
+  it("returns an empty string for blank input", () => {
+    expect(speakableAnswer("  [1]  ")).toBe("");
   });
 });

@@ -10,6 +10,8 @@ import (
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	emptypb "google.golang.org/protobuf/types/known/emptypb"
+	fieldmaskpb "google.golang.org/protobuf/types/known/fieldmaskpb"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
@@ -80,18 +82,1026 @@ func (AskStatus) EnumDescriptor() ([]byte, []int) {
 	return file_api_ask_service_proto_rawDescGZIP(), []int{0}
 }
 
+// AskProject groups Ask conversations that share one distilled memory.
+type AskProject struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Identifier. The resource name of the project.
+	// Format: askProjects/{ask_project}
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Required. The display title of the project.
+	Title string `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
+	// Optional. The shared memory distilled from the conversations in the
+	// project. Every conversation in the project uses it as background context.
+	Memory string `protobuf:"bytes,3,opt,name=memory,proto3" json:"memory,omitempty"`
+	// Output only. When the project was created.
+	CreateTime *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
+	// Output only. When the project was last updated.
+	UpdateTime    *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AskProject) Reset() {
+	*x = AskProject{}
+	mi := &file_api_ask_service_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AskProject) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AskProject) ProtoMessage() {}
+
+func (x *AskProject) ProtoReflect() protoreflect.Message {
+	mi := &file_api_ask_service_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AskProject.ProtoReflect.Descriptor instead.
+func (*AskProject) Descriptor() ([]byte, []int) {
+	return file_api_ask_service_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *AskProject) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *AskProject) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *AskProject) GetMemory() string {
+	if x != nil {
+		return x.Memory
+	}
+	return ""
+}
+
+func (x *AskProject) GetCreateTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreateTime
+	}
+	return nil
+}
+
+func (x *AskProject) GetUpdateTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.UpdateTime
+	}
+	return nil
+}
+
+// Request message for AskService.ListAskProjects.
+type ListAskProjectsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListAskProjectsRequest) Reset() {
+	*x = ListAskProjectsRequest{}
+	mi := &file_api_ask_service_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAskProjectsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAskProjectsRequest) ProtoMessage() {}
+
+func (x *ListAskProjectsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_ask_service_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAskProjectsRequest.ProtoReflect.Descriptor instead.
+func (*ListAskProjectsRequest) Descriptor() ([]byte, []int) {
+	return file_api_ask_service_proto_rawDescGZIP(), []int{1}
+}
+
+// Response message for AskService.ListAskProjects.
+type ListAskProjectsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The caller's projects, most recently updated first.
+	AskProjects   []*AskProject `protobuf:"bytes,1,rep,name=ask_projects,json=askProjects,proto3" json:"ask_projects,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListAskProjectsResponse) Reset() {
+	*x = ListAskProjectsResponse{}
+	mi := &file_api_ask_service_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAskProjectsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAskProjectsResponse) ProtoMessage() {}
+
+func (x *ListAskProjectsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_api_ask_service_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAskProjectsResponse.ProtoReflect.Descriptor instead.
+func (*ListAskProjectsResponse) Descriptor() ([]byte, []int) {
+	return file_api_ask_service_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *ListAskProjectsResponse) GetAskProjects() []*AskProject {
+	if x != nil {
+		return x.AskProjects
+	}
+	return nil
+}
+
+// Request message for AskService.GetAskProject.
+type GetAskProjectRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The resource name of the project.
+	// Format: askProjects/{ask_project}
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAskProjectRequest) Reset() {
+	*x = GetAskProjectRequest{}
+	mi := &file_api_ask_service_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAskProjectRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAskProjectRequest) ProtoMessage() {}
+
+func (x *GetAskProjectRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_ask_service_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAskProjectRequest.ProtoReflect.Descriptor instead.
+func (*GetAskProjectRequest) Descriptor() ([]byte, []int) {
+	return file_api_ask_service_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *GetAskProjectRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+// Request message for AskService.CreateAskProject.
+type CreateAskProjectRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The project to create. Only the title and memory are read.
+	AskProject    *AskProject `protobuf:"bytes,1,opt,name=ask_project,json=askProject,proto3" json:"ask_project,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateAskProjectRequest) Reset() {
+	*x = CreateAskProjectRequest{}
+	mi := &file_api_ask_service_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateAskProjectRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateAskProjectRequest) ProtoMessage() {}
+
+func (x *CreateAskProjectRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_ask_service_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateAskProjectRequest.ProtoReflect.Descriptor instead.
+func (*CreateAskProjectRequest) Descriptor() ([]byte, []int) {
+	return file_api_ask_service_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *CreateAskProjectRequest) GetAskProject() *AskProject {
+	if x != nil {
+		return x.AskProject
+	}
+	return nil
+}
+
+// Request message for AskService.UpdateAskProject.
+type UpdateAskProjectRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The project with its updated fields. The name identifies the
+	// project; its unlisted fields are left as they are.
+	AskProject *AskProject `protobuf:"bytes,1,opt,name=ask_project,json=askProject,proto3" json:"ask_project,omitempty"`
+	// Required. The fields to update: title or memory.
+	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateAskProjectRequest) Reset() {
+	*x = UpdateAskProjectRequest{}
+	mi := &file_api_ask_service_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateAskProjectRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateAskProjectRequest) ProtoMessage() {}
+
+func (x *UpdateAskProjectRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_ask_service_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateAskProjectRequest.ProtoReflect.Descriptor instead.
+func (*UpdateAskProjectRequest) Descriptor() ([]byte, []int) {
+	return file_api_ask_service_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *UpdateAskProjectRequest) GetAskProject() *AskProject {
+	if x != nil {
+		return x.AskProject
+	}
+	return nil
+}
+
+func (x *UpdateAskProjectRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
+	if x != nil {
+		return x.UpdateMask
+	}
+	return nil
+}
+
+// Request message for AskService.DeleteAskProject.
+type DeleteAskProjectRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The resource name of the project.
+	// Format: askProjects/{ask_project}
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteAskProjectRequest) Reset() {
+	*x = DeleteAskProjectRequest{}
+	mi := &file_api_ask_service_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteAskProjectRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteAskProjectRequest) ProtoMessage() {}
+
+func (x *DeleteAskProjectRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_ask_service_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteAskProjectRequest.ProtoReflect.Descriptor instead.
+func (*DeleteAskProjectRequest) Descriptor() ([]byte, []int) {
+	return file_api_ask_service_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *DeleteAskProjectRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+// Request message for AskService.RefreshAskProjectMemory.
+type RefreshAskProjectMemoryRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The resource name of the project.
+	// Format: askProjects/{ask_project}
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RefreshAskProjectMemoryRequest) Reset() {
+	*x = RefreshAskProjectMemoryRequest{}
+	mi := &file_api_ask_service_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RefreshAskProjectMemoryRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RefreshAskProjectMemoryRequest) ProtoMessage() {}
+
+func (x *RefreshAskProjectMemoryRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_ask_service_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RefreshAskProjectMemoryRequest.ProtoReflect.Descriptor instead.
+func (*RefreshAskProjectMemoryRequest) Descriptor() ([]byte, []int) {
+	return file_api_ask_service_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *RefreshAskProjectMemoryRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+// AskConversation is a saved Ask conversation with its topic, optional project
+// and turns.
+type AskConversation struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Identifier. The resource name of the conversation.
+	// Format: askConversations/{ask_conversation}
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Optional. The topic that groups the conversation in the sidebar. Empty
+	// when the conversation has no topic.
+	Topic string `protobuf:"bytes,2,opt,name=topic,proto3" json:"topic,omitempty"`
+	// Optional. The resource name of the project the conversation belongs to.
+	// Empty when the conversation belongs to no project.
+	Project string `protobuf:"bytes,3,opt,name=project,proto3" json:"project,omitempty"`
+	// Optional. The saved turns, oldest first. Only the create request sets
+	// them; AppendAskConversationTurn adds a turn afterwards.
+	Turns []*AskConversationTurn `protobuf:"bytes,4,rep,name=turns,proto3" json:"turns,omitempty"`
+	// Output only. When the conversation was created.
+	CreateTime *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
+	// Output only. When the conversation was last updated.
+	UpdateTime    *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AskConversation) Reset() {
+	*x = AskConversation{}
+	mi := &file_api_ask_service_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AskConversation) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AskConversation) ProtoMessage() {}
+
+func (x *AskConversation) ProtoReflect() protoreflect.Message {
+	mi := &file_api_ask_service_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AskConversation.ProtoReflect.Descriptor instead.
+func (*AskConversation) Descriptor() ([]byte, []int) {
+	return file_api_ask_service_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *AskConversation) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *AskConversation) GetTopic() string {
+	if x != nil {
+		return x.Topic
+	}
+	return ""
+}
+
+func (x *AskConversation) GetProject() string {
+	if x != nil {
+		return x.Project
+	}
+	return ""
+}
+
+func (x *AskConversation) GetTurns() []*AskConversationTurn {
+	if x != nil {
+		return x.Turns
+	}
+	return nil
+}
+
+func (x *AskConversation) GetCreateTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreateTime
+	}
+	return nil
+}
+
+func (x *AskConversation) GetUpdateTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.UpdateTime
+	}
+	return nil
+}
+
+// Request message for AskService.ListAskConversations.
+type ListAskConversationsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. Restrict the list to conversations in this project.
+	// Format: askProjects/{ask_project}
+	Project       string `protobuf:"bytes,1,opt,name=project,proto3" json:"project,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListAskConversationsRequest) Reset() {
+	*x = ListAskConversationsRequest{}
+	mi := &file_api_ask_service_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAskConversationsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAskConversationsRequest) ProtoMessage() {}
+
+func (x *ListAskConversationsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_ask_service_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAskConversationsRequest.ProtoReflect.Descriptor instead.
+func (*ListAskConversationsRequest) Descriptor() ([]byte, []int) {
+	return file_api_ask_service_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *ListAskConversationsRequest) GetProject() string {
+	if x != nil {
+		return x.Project
+	}
+	return ""
+}
+
+// Response message for AskService.ListAskConversations.
+type ListAskConversationsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The caller's conversations, most recently updated first.
+	AskConversations []*AskConversation `protobuf:"bytes,1,rep,name=ask_conversations,json=askConversations,proto3" json:"ask_conversations,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *ListAskConversationsResponse) Reset() {
+	*x = ListAskConversationsResponse{}
+	mi := &file_api_ask_service_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAskConversationsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAskConversationsResponse) ProtoMessage() {}
+
+func (x *ListAskConversationsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_api_ask_service_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAskConversationsResponse.ProtoReflect.Descriptor instead.
+func (*ListAskConversationsResponse) Descriptor() ([]byte, []int) {
+	return file_api_ask_service_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *ListAskConversationsResponse) GetAskConversations() []*AskConversation {
+	if x != nil {
+		return x.AskConversations
+	}
+	return nil
+}
+
+// Request message for AskService.GetAskConversation.
+type GetAskConversationRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The resource name of the conversation.
+	// Format: askConversations/{ask_conversation}
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAskConversationRequest) Reset() {
+	*x = GetAskConversationRequest{}
+	mi := &file_api_ask_service_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAskConversationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAskConversationRequest) ProtoMessage() {}
+
+func (x *GetAskConversationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_ask_service_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAskConversationRequest.ProtoReflect.Descriptor instead.
+func (*GetAskConversationRequest) Descriptor() ([]byte, []int) {
+	return file_api_ask_service_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *GetAskConversationRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+// Request message for AskService.CreateAskConversation.
+type CreateAskConversationRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The conversation to create. Only the topic, project and turns
+	// are read; the server generates the name.
+	AskConversation *AskConversation `protobuf:"bytes,1,opt,name=ask_conversation,json=askConversation,proto3" json:"ask_conversation,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *CreateAskConversationRequest) Reset() {
+	*x = CreateAskConversationRequest{}
+	mi := &file_api_ask_service_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateAskConversationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateAskConversationRequest) ProtoMessage() {}
+
+func (x *CreateAskConversationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_ask_service_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateAskConversationRequest.ProtoReflect.Descriptor instead.
+func (*CreateAskConversationRequest) Descriptor() ([]byte, []int) {
+	return file_api_ask_service_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *CreateAskConversationRequest) GetAskConversation() *AskConversation {
+	if x != nil {
+		return x.AskConversation
+	}
+	return nil
+}
+
+// Request message for AskService.UpdateAskConversation.
+type UpdateAskConversationRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The conversation with its updated fields. The name identifies the
+	// conversation; its turns are left as they are.
+	AskConversation *AskConversation `protobuf:"bytes,1,opt,name=ask_conversation,json=askConversation,proto3" json:"ask_conversation,omitempty"`
+	// Required. The fields to update: topic or project.
+	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateAskConversationRequest) Reset() {
+	*x = UpdateAskConversationRequest{}
+	mi := &file_api_ask_service_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateAskConversationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateAskConversationRequest) ProtoMessage() {}
+
+func (x *UpdateAskConversationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_ask_service_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateAskConversationRequest.ProtoReflect.Descriptor instead.
+func (*UpdateAskConversationRequest) Descriptor() ([]byte, []int) {
+	return file_api_ask_service_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *UpdateAskConversationRequest) GetAskConversation() *AskConversation {
+	if x != nil {
+		return x.AskConversation
+	}
+	return nil
+}
+
+func (x *UpdateAskConversationRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
+	if x != nil {
+		return x.UpdateMask
+	}
+	return nil
+}
+
+// Request message for AskService.DeleteAskConversation.
+type DeleteAskConversationRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The resource name of the conversation.
+	// Format: askConversations/{ask_conversation}
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteAskConversationRequest) Reset() {
+	*x = DeleteAskConversationRequest{}
+	mi := &file_api_ask_service_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteAskConversationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteAskConversationRequest) ProtoMessage() {}
+
+func (x *DeleteAskConversationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_ask_service_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteAskConversationRequest.ProtoReflect.Descriptor instead.
+func (*DeleteAskConversationRequest) Descriptor() ([]byte, []int) {
+	return file_api_ask_service_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *DeleteAskConversationRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+// Request message for AskService.AppendAskConversationTurn.
+type AppendAskConversationTurnRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The conversation to append the turn to.
+	// Format: askConversations/{ask_conversation}
+	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Required. The turn to append.
+	Turn          *AskConversationTurn `protobuf:"bytes,2,opt,name=turn,proto3" json:"turn,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AppendAskConversationTurnRequest) Reset() {
+	*x = AppendAskConversationTurnRequest{}
+	mi := &file_api_ask_service_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AppendAskConversationTurnRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AppendAskConversationTurnRequest) ProtoMessage() {}
+
+func (x *AppendAskConversationTurnRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_ask_service_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AppendAskConversationTurnRequest.ProtoReflect.Descriptor instead.
+func (*AppendAskConversationTurnRequest) Descriptor() ([]byte, []int) {
+	return file_api_ask_service_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *AppendAskConversationTurnRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *AppendAskConversationTurnRequest) GetTurn() *AskConversationTurn {
+	if x != nil {
+		return x.Turn
+	}
+	return nil
+}
+
+// AskConversationTurn is one saved exchange in a conversation.
+type AskConversationTurn struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The question the user asked.
+	Question string `protobuf:"bytes,1,opt,name=question,proto3" json:"question,omitempty"`
+	// Optional. The answer the assistant gave. Empty when no note was relevant
+	// enough to answer from.
+	Answer string `protobuf:"bytes,2,opt,name=answer,proto3" json:"answer,omitempty"`
+	// Optional. The memos the answer could cite.
+	Evidence []*AskEvidence `protobuf:"bytes,3,rep,name=evidence,proto3" json:"evidence,omitempty"`
+	// Optional. The outcome of the answer.
+	Conclusion *AskConclusion `protobuf:"bytes,4,opt,name=conclusion,proto3" json:"conclusion,omitempty"`
+	// Optional. Whether the answer was stopped before it finished.
+	Stopped bool `protobuf:"varint,5,opt,name=stopped,proto3" json:"stopped,omitempty"`
+	// Optional. The error message when answering failed.
+	Error         string `protobuf:"bytes,6,opt,name=error,proto3" json:"error,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AskConversationTurn) Reset() {
+	*x = AskConversationTurn{}
+	mi := &file_api_ask_service_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AskConversationTurn) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AskConversationTurn) ProtoMessage() {}
+
+func (x *AskConversationTurn) ProtoReflect() protoreflect.Message {
+	mi := &file_api_ask_service_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AskConversationTurn.ProtoReflect.Descriptor instead.
+func (*AskConversationTurn) Descriptor() ([]byte, []int) {
+	return file_api_ask_service_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *AskConversationTurn) GetQuestion() string {
+	if x != nil {
+		return x.Question
+	}
+	return ""
+}
+
+func (x *AskConversationTurn) GetAnswer() string {
+	if x != nil {
+		return x.Answer
+	}
+	return ""
+}
+
+func (x *AskConversationTurn) GetEvidence() []*AskEvidence {
+	if x != nil {
+		return x.Evidence
+	}
+	return nil
+}
+
+func (x *AskConversationTurn) GetConclusion() *AskConclusion {
+	if x != nil {
+		return x.Conclusion
+	}
+	return nil
+}
+
+func (x *AskConversationTurn) GetStopped() bool {
+	if x != nil {
+		return x.Stopped
+	}
+	return false
+}
+
+func (x *AskConversationTurn) GetError() string {
+	if x != nil {
+		return x.Error
+	}
+	return ""
+}
+
+// AskHistoryTurn is one earlier exchange in a conversation.
+type AskHistoryTurn struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The question the user asked.
+	Question string `protobuf:"bytes,1,opt,name=question,proto3" json:"question,omitempty"`
+	// The answer the assistant gave.
+	Answer        string `protobuf:"bytes,2,opt,name=answer,proto3" json:"answer,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AskHistoryTurn) Reset() {
+	*x = AskHistoryTurn{}
+	mi := &file_api_ask_service_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AskHistoryTurn) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AskHistoryTurn) ProtoMessage() {}
+
+func (x *AskHistoryTurn) ProtoReflect() protoreflect.Message {
+	mi := &file_api_ask_service_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AskHistoryTurn.ProtoReflect.Descriptor instead.
+func (*AskHistoryTurn) Descriptor() ([]byte, []int) {
+	return file_api_ask_service_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *AskHistoryTurn) GetQuestion() string {
+	if x != nil {
+		return x.Question
+	}
+	return ""
+}
+
+func (x *AskHistoryTurn) GetAnswer() string {
+	if x != nil {
+		return x.Answer
+	}
+	return ""
+}
+
 // Request message for AskService.AskMemos.
 type AskMemosRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The question to answer from the memos, from 1 to 1024 characters.
-	Query         string `protobuf:"bytes,1,opt,name=query,proto3" json:"query,omitempty"`
+	Query string `protobuf:"bytes,1,opt,name=query,proto3" json:"query,omitempty"`
+	// Earlier completed turns in the same conversation, oldest first. The server
+	// uses them to understand follow-up questions; answers still cite only the
+	// memos retrieved for this question.
+	History []*AskHistoryTurn `protobuf:"bytes,2,rep,name=history,proto3" json:"history,omitempty"`
+	// Optional. The project the conversation belongs to. The server uses the
+	// project's shared memory as background context for the answer and for
+	// retrieval.
+	// Format: askProjects/{ask_project}
+	Project       string `protobuf:"bytes,3,opt,name=project,proto3" json:"project,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *AskMemosRequest) Reset() {
 	*x = AskMemosRequest{}
-	mi := &file_api_ask_service_proto_msgTypes[0]
+	mi := &file_api_ask_service_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -103,7 +1113,7 @@ func (x *AskMemosRequest) String() string {
 func (*AskMemosRequest) ProtoMessage() {}
 
 func (x *AskMemosRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_ask_service_proto_msgTypes[0]
+	mi := &file_api_ask_service_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -116,12 +1126,26 @@ func (x *AskMemosRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AskMemosRequest.ProtoReflect.Descriptor instead.
 func (*AskMemosRequest) Descriptor() ([]byte, []int) {
-	return file_api_ask_service_proto_rawDescGZIP(), []int{0}
+	return file_api_ask_service_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *AskMemosRequest) GetQuery() string {
 	if x != nil {
 		return x.Query
+	}
+	return ""
+}
+
+func (x *AskMemosRequest) GetHistory() []*AskHistoryTurn {
+	if x != nil {
+		return x.History
+	}
+	return nil
+}
+
+func (x *AskMemosRequest) GetProject() string {
+	if x != nil {
+		return x.Project
 	}
 	return ""
 }
@@ -143,7 +1167,7 @@ type AskMemosResponse struct {
 
 func (x *AskMemosResponse) Reset() {
 	*x = AskMemosResponse{}
-	mi := &file_api_ask_service_proto_msgTypes[1]
+	mi := &file_api_ask_service_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -155,7 +1179,7 @@ func (x *AskMemosResponse) String() string {
 func (*AskMemosResponse) ProtoMessage() {}
 
 func (x *AskMemosResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_api_ask_service_proto_msgTypes[1]
+	mi := &file_api_ask_service_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -168,7 +1192,7 @@ func (x *AskMemosResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AskMemosResponse.ProtoReflect.Descriptor instead.
 func (*AskMemosResponse) Descriptor() ([]byte, []int) {
-	return file_api_ask_service_proto_rawDescGZIP(), []int{1}
+	return file_api_ask_service_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *AskMemosResponse) GetEvent() isAskMemosResponse_Event {
@@ -244,7 +1268,7 @@ type AskEvidenceEvent struct {
 
 func (x *AskEvidenceEvent) Reset() {
 	*x = AskEvidenceEvent{}
-	mi := &file_api_ask_service_proto_msgTypes[2]
+	mi := &file_api_ask_service_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -256,7 +1280,7 @@ func (x *AskEvidenceEvent) String() string {
 func (*AskEvidenceEvent) ProtoMessage() {}
 
 func (x *AskEvidenceEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_api_ask_service_proto_msgTypes[2]
+	mi := &file_api_ask_service_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -269,7 +1293,7 @@ func (x *AskEvidenceEvent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AskEvidenceEvent.ProtoReflect.Descriptor instead.
 func (*AskEvidenceEvent) Descriptor() ([]byte, []int) {
-	return file_api_ask_service_proto_rawDescGZIP(), []int{2}
+	return file_api_ask_service_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *AskEvidenceEvent) GetItems() []*AskEvidence {
@@ -310,7 +1334,7 @@ type AskEvidence struct {
 
 func (x *AskEvidence) Reset() {
 	*x = AskEvidence{}
-	mi := &file_api_ask_service_proto_msgTypes[3]
+	mi := &file_api_ask_service_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -322,7 +1346,7 @@ func (x *AskEvidence) String() string {
 func (*AskEvidence) ProtoMessage() {}
 
 func (x *AskEvidence) ProtoReflect() protoreflect.Message {
-	mi := &file_api_ask_service_proto_msgTypes[3]
+	mi := &file_api_ask_service_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -335,7 +1359,7 @@ func (x *AskEvidence) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AskEvidence.ProtoReflect.Descriptor instead.
 func (*AskEvidence) Descriptor() ([]byte, []int) {
-	return file_api_ask_service_proto_rawDescGZIP(), []int{3}
+	return file_api_ask_service_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *AskEvidence) GetNumber() int32 {
@@ -415,7 +1439,7 @@ type AskConclusion struct {
 
 func (x *AskConclusion) Reset() {
 	*x = AskConclusion{}
-	mi := &file_api_ask_service_proto_msgTypes[4]
+	mi := &file_api_ask_service_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -427,7 +1451,7 @@ func (x *AskConclusion) String() string {
 func (*AskConclusion) ProtoMessage() {}
 
 func (x *AskConclusion) ProtoReflect() protoreflect.Message {
-	mi := &file_api_ask_service_proto_msgTypes[4]
+	mi := &file_api_ask_service_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -440,7 +1464,7 @@ func (x *AskConclusion) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AskConclusion.ProtoReflect.Descriptor instead.
 func (*AskConclusion) Descriptor() ([]byte, []int) {
-	return file_api_ask_service_proto_rawDescGZIP(), []int{4}
+	return file_api_ask_service_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *AskConclusion) GetStatus() AskStatus {
@@ -461,9 +1485,81 @@ var File_api_ask_service_proto protoreflect.FileDescriptor
 
 const file_api_ask_service_proto_rawDesc = "" +
 	"\n" +
-	"\x15api/ask_service.proto\x12\tmemos.api\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1fgoogle/protobuf/timestamp.proto\",\n" +
+	"\x15api/ask_service.proto\x12\tmemos.api\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb0\x02\n" +
+	"\n" +
+	"AskProject\x12\x17\n" +
+	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12\x19\n" +
+	"\x05title\x18\x02 \x01(\tB\x03\xe0A\x02R\x05title\x12\x1b\n" +
+	"\x06memory\x18\x03 \x01(\tB\x03\xe0A\x01R\x06memory\x12@\n" +
+	"\vcreate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
+	"createTime\x12@\n" +
+	"\vupdate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
+	"updateTime:M\xeaAJ\n" +
+	"\x14memos.api/AskProject\x12\x19askProjects/{ask_project}*\vaskProjects2\n" +
+	"askProject\"\x18\n" +
+	"\x16ListAskProjectsRequest\"S\n" +
+	"\x17ListAskProjectsResponse\x128\n" +
+	"\fask_projects\x18\x01 \x03(\v2\x15.memos.api.AskProjectR\vaskProjects\"/\n" +
+	"\x14GetAskProjectRequest\x12\x17\n" +
+	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x02R\x04name\"V\n" +
+	"\x17CreateAskProjectRequest\x12;\n" +
+	"\vask_project\x18\x01 \x01(\v2\x15.memos.api.AskProjectB\x03\xe0A\x02R\n" +
+	"askProject\"\x98\x01\n" +
+	"\x17UpdateAskProjectRequest\x12;\n" +
+	"\vask_project\x18\x01 \x01(\v2\x15.memos.api.AskProjectB\x03\xe0A\x02R\n" +
+	"askProject\x12@\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
+	"updateMask\"2\n" +
+	"\x17DeleteAskProjectRequest\x12\x17\n" +
+	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x02R\x04name\"9\n" +
+	"\x1eRefreshAskProjectMemoryRequest\x12\x17\n" +
+	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x02R\x04name\"\xa4\x03\n" +
+	"\x0fAskConversation\x12\x17\n" +
+	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12\x19\n" +
+	"\x05topic\x18\x02 \x01(\tB\x03\xe0A\x01R\x05topic\x126\n" +
+	"\aproject\x18\x03 \x01(\tB\x1c\xe0A\x01\xfaA\x16\n" +
+	"\x14memos.api/AskProjectR\aproject\x129\n" +
+	"\x05turns\x18\x04 \x03(\v2\x1e.memos.api.AskConversationTurnB\x03\xe0A\x01R\x05turns\x12@\n" +
+	"\vcreate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
+	"createTime\x12@\n" +
+	"\vupdate_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
+	"updateTime:f\xeaAc\n" +
+	"\x19memos.api/AskConversation\x12#askConversations/{ask_conversation}*\x10askConversations2\x0faskConversation\"U\n" +
+	"\x1bListAskConversationsRequest\x126\n" +
+	"\aproject\x18\x01 \x01(\tB\x1c\xe0A\x01\xfaA\x16\n" +
+	"\x14memos.api/AskProjectR\aproject\"g\n" +
+	"\x1cListAskConversationsResponse\x12G\n" +
+	"\x11ask_conversations\x18\x01 \x03(\v2\x1a.memos.api.AskConversationR\x10askConversations\"4\n" +
+	"\x19GetAskConversationRequest\x12\x17\n" +
+	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x02R\x04name\"j\n" +
+	"\x1cCreateAskConversationRequest\x12J\n" +
+	"\x10ask_conversation\x18\x01 \x01(\v2\x1a.memos.api.AskConversationB\x03\xe0A\x02R\x0faskConversation\"\xac\x01\n" +
+	"\x1cUpdateAskConversationRequest\x12J\n" +
+	"\x10ask_conversation\x18\x01 \x01(\v2\x1a.memos.api.AskConversationB\x03\xe0A\x02R\x0faskConversation\x12@\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
+	"updateMask\"7\n" +
+	"\x1cDeleteAskConversationRequest\x12\x17\n" +
+	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x02R\x04name\"\x96\x01\n" +
+	" AppendAskConversationTurnRequest\x129\n" +
+	"\x06parent\x18\x01 \x01(\tB!\xe0A\x02\xfaA\x1b\x12\x19memos.api/AskConversationR\x06parent\x127\n" +
+	"\x04turn\x18\x02 \x01(\v2\x1e.memos.api.AskConversationTurnB\x03\xe0A\x02R\x04turn\"\x85\x02\n" +
+	"\x13AskConversationTurn\x12\x1f\n" +
+	"\bquestion\x18\x01 \x01(\tB\x03\xe0A\x02R\bquestion\x12\x1b\n" +
+	"\x06answer\x18\x02 \x01(\tB\x03\xe0A\x01R\x06answer\x127\n" +
+	"\bevidence\x18\x03 \x03(\v2\x16.memos.api.AskEvidenceB\x03\xe0A\x01R\bevidence\x12=\n" +
+	"\n" +
+	"conclusion\x18\x04 \x01(\v2\x18.memos.api.AskConclusionB\x03\xe0A\x01R\n" +
+	"conclusion\x12\x1d\n" +
+	"\astopped\x18\x05 \x01(\bB\x03\xe0A\x01R\astopped\x12\x19\n" +
+	"\x05error\x18\x06 \x01(\tB\x03\xe0A\x01R\x05error\"D\n" +
+	"\x0eAskHistoryTurn\x12\x1a\n" +
+	"\bquestion\x18\x01 \x01(\tR\bquestion\x12\x16\n" +
+	"\x06answer\x18\x02 \x01(\tR\x06answer\"\x99\x01\n" +
 	"\x0fAskMemosRequest\x12\x19\n" +
-	"\x05query\x18\x01 \x01(\tB\x03\xe0A\x02R\x05query\"\xb3\x01\n" +
+	"\x05query\x18\x01 \x01(\tB\x03\xe0A\x02R\x05query\x123\n" +
+	"\ahistory\x18\x02 \x03(\v2\x19.memos.api.AskHistoryTurnR\ahistory\x126\n" +
+	"\aproject\x18\x03 \x01(\tB\x1c\xe0A\x01\xfaA\x16\n" +
+	"\x14memos.api/AskProjectR\aproject\"\xb3\x01\n" +
 	"\x10AskMemosResponse\x129\n" +
 	"\bevidence\x18\x01 \x01(\v2\x1b.memos.api.AskEvidenceEventH\x00R\bevidence\x12\x1f\n" +
 	"\n" +
@@ -493,9 +1589,21 @@ const file_api_ask_service_proto_rawDesc = "" +
 	"\x16ASK_STATUS_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13ASK_STATUS_ANSWERED\x10\x01\x12 \n" +
 	"\x1cASK_STATUS_NO_RELEVANT_MEMOS\x10\x02\x12\x1d\n" +
-	"\x19ASK_STATUS_UNCITED_ANSWER\x10\x032S\n" +
+	"\x19ASK_STATUS_UNCITED_ANSWER\x10\x032\xfe\b\n" +
 	"\n" +
-	"AskService\x12E\n" +
+	"AskService\x12X\n" +
+	"\x0fListAskProjects\x12!.memos.api.ListAskProjectsRequest\x1a\".memos.api.ListAskProjectsResponse\x12G\n" +
+	"\rGetAskProject\x12\x1f.memos.api.GetAskProjectRequest\x1a\x15.memos.api.AskProject\x12M\n" +
+	"\x10CreateAskProject\x12\".memos.api.CreateAskProjectRequest\x1a\x15.memos.api.AskProject\x12M\n" +
+	"\x10UpdateAskProject\x12\".memos.api.UpdateAskProjectRequest\x1a\x15.memos.api.AskProject\x12N\n" +
+	"\x10DeleteAskProject\x12\".memos.api.DeleteAskProjectRequest\x1a\x16.google.protobuf.Empty\x12[\n" +
+	"\x17RefreshAskProjectMemory\x12).memos.api.RefreshAskProjectMemoryRequest\x1a\x15.memos.api.AskProject\x12g\n" +
+	"\x14ListAskConversations\x12&.memos.api.ListAskConversationsRequest\x1a'.memos.api.ListAskConversationsResponse\x12V\n" +
+	"\x12GetAskConversation\x12$.memos.api.GetAskConversationRequest\x1a\x1a.memos.api.AskConversation\x12\\\n" +
+	"\x15CreateAskConversation\x12'.memos.api.CreateAskConversationRequest\x1a\x1a.memos.api.AskConversation\x12\\\n" +
+	"\x15UpdateAskConversation\x12'.memos.api.UpdateAskConversationRequest\x1a\x1a.memos.api.AskConversation\x12X\n" +
+	"\x15DeleteAskConversation\x12'.memos.api.DeleteAskConversationRequest\x1a\x16.google.protobuf.Empty\x12d\n" +
+	"\x19AppendAskConversationTurn\x12+.memos.api.AppendAskConversationTurnRequest\x1a\x1a.memos.api.AskConversation\x12E\n" +
 	"\bAskMemos\x12\x1a.memos.api.AskMemosRequest\x1a\x1b.memos.api.AskMemosResponse0\x01B\x8e\x01\n" +
 	"\rcom.memos.apiB\x0fAskServiceProtoP\x01Z'github.com/usememos/memos/proto/gen/api\xa2\x02\x03MAX\xaa\x02\tMemos.Api\xca\x02\tMemos\\Api\xe2\x02\x15Memos\\Api\\GPBMetadata\xea\x02\n" +
 	"Memos::Apib\x06proto3"
@@ -513,29 +1621,90 @@ func file_api_ask_service_proto_rawDescGZIP() []byte {
 }
 
 var file_api_ask_service_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_api_ask_service_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_api_ask_service_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
 var file_api_ask_service_proto_goTypes = []any{
-	(AskStatus)(0),                // 0: memos.api.AskStatus
-	(*AskMemosRequest)(nil),       // 1: memos.api.AskMemosRequest
-	(*AskMemosResponse)(nil),      // 2: memos.api.AskMemosResponse
-	(*AskEvidenceEvent)(nil),      // 3: memos.api.AskEvidenceEvent
-	(*AskEvidence)(nil),           // 4: memos.api.AskEvidence
-	(*AskConclusion)(nil),         // 5: memos.api.AskConclusion
-	(*timestamppb.Timestamp)(nil), // 6: google.protobuf.Timestamp
+	(AskStatus)(0),                           // 0: memos.api.AskStatus
+	(*AskProject)(nil),                       // 1: memos.api.AskProject
+	(*ListAskProjectsRequest)(nil),           // 2: memos.api.ListAskProjectsRequest
+	(*ListAskProjectsResponse)(nil),          // 3: memos.api.ListAskProjectsResponse
+	(*GetAskProjectRequest)(nil),             // 4: memos.api.GetAskProjectRequest
+	(*CreateAskProjectRequest)(nil),          // 5: memos.api.CreateAskProjectRequest
+	(*UpdateAskProjectRequest)(nil),          // 6: memos.api.UpdateAskProjectRequest
+	(*DeleteAskProjectRequest)(nil),          // 7: memos.api.DeleteAskProjectRequest
+	(*RefreshAskProjectMemoryRequest)(nil),   // 8: memos.api.RefreshAskProjectMemoryRequest
+	(*AskConversation)(nil),                  // 9: memos.api.AskConversation
+	(*ListAskConversationsRequest)(nil),      // 10: memos.api.ListAskConversationsRequest
+	(*ListAskConversationsResponse)(nil),     // 11: memos.api.ListAskConversationsResponse
+	(*GetAskConversationRequest)(nil),        // 12: memos.api.GetAskConversationRequest
+	(*CreateAskConversationRequest)(nil),     // 13: memos.api.CreateAskConversationRequest
+	(*UpdateAskConversationRequest)(nil),     // 14: memos.api.UpdateAskConversationRequest
+	(*DeleteAskConversationRequest)(nil),     // 15: memos.api.DeleteAskConversationRequest
+	(*AppendAskConversationTurnRequest)(nil), // 16: memos.api.AppendAskConversationTurnRequest
+	(*AskConversationTurn)(nil),              // 17: memos.api.AskConversationTurn
+	(*AskHistoryTurn)(nil),                   // 18: memos.api.AskHistoryTurn
+	(*AskMemosRequest)(nil),                  // 19: memos.api.AskMemosRequest
+	(*AskMemosResponse)(nil),                 // 20: memos.api.AskMemosResponse
+	(*AskEvidenceEvent)(nil),                 // 21: memos.api.AskEvidenceEvent
+	(*AskEvidence)(nil),                      // 22: memos.api.AskEvidence
+	(*AskConclusion)(nil),                    // 23: memos.api.AskConclusion
+	(*timestamppb.Timestamp)(nil),            // 24: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),            // 25: google.protobuf.FieldMask
+	(*emptypb.Empty)(nil),                    // 26: google.protobuf.Empty
 }
 var file_api_ask_service_proto_depIdxs = []int32{
-	3, // 0: memos.api.AskMemosResponse.evidence:type_name -> memos.api.AskEvidenceEvent
-	5, // 1: memos.api.AskMemosResponse.conclusion:type_name -> memos.api.AskConclusion
-	4, // 2: memos.api.AskEvidenceEvent.items:type_name -> memos.api.AskEvidence
-	6, // 3: memos.api.AskEvidence.create_time:type_name -> google.protobuf.Timestamp
-	0, // 4: memos.api.AskConclusion.status:type_name -> memos.api.AskStatus
-	1, // 5: memos.api.AskService.AskMemos:input_type -> memos.api.AskMemosRequest
-	2, // 6: memos.api.AskService.AskMemos:output_type -> memos.api.AskMemosResponse
-	6, // [6:7] is the sub-list for method output_type
-	5, // [5:6] is the sub-list for method input_type
-	5, // [5:5] is the sub-list for extension type_name
-	5, // [5:5] is the sub-list for extension extendee
-	0, // [0:5] is the sub-list for field type_name
+	24, // 0: memos.api.AskProject.create_time:type_name -> google.protobuf.Timestamp
+	24, // 1: memos.api.AskProject.update_time:type_name -> google.protobuf.Timestamp
+	1,  // 2: memos.api.ListAskProjectsResponse.ask_projects:type_name -> memos.api.AskProject
+	1,  // 3: memos.api.CreateAskProjectRequest.ask_project:type_name -> memos.api.AskProject
+	1,  // 4: memos.api.UpdateAskProjectRequest.ask_project:type_name -> memos.api.AskProject
+	25, // 5: memos.api.UpdateAskProjectRequest.update_mask:type_name -> google.protobuf.FieldMask
+	17, // 6: memos.api.AskConversation.turns:type_name -> memos.api.AskConversationTurn
+	24, // 7: memos.api.AskConversation.create_time:type_name -> google.protobuf.Timestamp
+	24, // 8: memos.api.AskConversation.update_time:type_name -> google.protobuf.Timestamp
+	9,  // 9: memos.api.ListAskConversationsResponse.ask_conversations:type_name -> memos.api.AskConversation
+	9,  // 10: memos.api.CreateAskConversationRequest.ask_conversation:type_name -> memos.api.AskConversation
+	9,  // 11: memos.api.UpdateAskConversationRequest.ask_conversation:type_name -> memos.api.AskConversation
+	25, // 12: memos.api.UpdateAskConversationRequest.update_mask:type_name -> google.protobuf.FieldMask
+	17, // 13: memos.api.AppendAskConversationTurnRequest.turn:type_name -> memos.api.AskConversationTurn
+	22, // 14: memos.api.AskConversationTurn.evidence:type_name -> memos.api.AskEvidence
+	23, // 15: memos.api.AskConversationTurn.conclusion:type_name -> memos.api.AskConclusion
+	18, // 16: memos.api.AskMemosRequest.history:type_name -> memos.api.AskHistoryTurn
+	21, // 17: memos.api.AskMemosResponse.evidence:type_name -> memos.api.AskEvidenceEvent
+	23, // 18: memos.api.AskMemosResponse.conclusion:type_name -> memos.api.AskConclusion
+	22, // 19: memos.api.AskEvidenceEvent.items:type_name -> memos.api.AskEvidence
+	24, // 20: memos.api.AskEvidence.create_time:type_name -> google.protobuf.Timestamp
+	0,  // 21: memos.api.AskConclusion.status:type_name -> memos.api.AskStatus
+	2,  // 22: memos.api.AskService.ListAskProjects:input_type -> memos.api.ListAskProjectsRequest
+	4,  // 23: memos.api.AskService.GetAskProject:input_type -> memos.api.GetAskProjectRequest
+	5,  // 24: memos.api.AskService.CreateAskProject:input_type -> memos.api.CreateAskProjectRequest
+	6,  // 25: memos.api.AskService.UpdateAskProject:input_type -> memos.api.UpdateAskProjectRequest
+	7,  // 26: memos.api.AskService.DeleteAskProject:input_type -> memos.api.DeleteAskProjectRequest
+	8,  // 27: memos.api.AskService.RefreshAskProjectMemory:input_type -> memos.api.RefreshAskProjectMemoryRequest
+	10, // 28: memos.api.AskService.ListAskConversations:input_type -> memos.api.ListAskConversationsRequest
+	12, // 29: memos.api.AskService.GetAskConversation:input_type -> memos.api.GetAskConversationRequest
+	13, // 30: memos.api.AskService.CreateAskConversation:input_type -> memos.api.CreateAskConversationRequest
+	14, // 31: memos.api.AskService.UpdateAskConversation:input_type -> memos.api.UpdateAskConversationRequest
+	15, // 32: memos.api.AskService.DeleteAskConversation:input_type -> memos.api.DeleteAskConversationRequest
+	16, // 33: memos.api.AskService.AppendAskConversationTurn:input_type -> memos.api.AppendAskConversationTurnRequest
+	19, // 34: memos.api.AskService.AskMemos:input_type -> memos.api.AskMemosRequest
+	3,  // 35: memos.api.AskService.ListAskProjects:output_type -> memos.api.ListAskProjectsResponse
+	1,  // 36: memos.api.AskService.GetAskProject:output_type -> memos.api.AskProject
+	1,  // 37: memos.api.AskService.CreateAskProject:output_type -> memos.api.AskProject
+	1,  // 38: memos.api.AskService.UpdateAskProject:output_type -> memos.api.AskProject
+	26, // 39: memos.api.AskService.DeleteAskProject:output_type -> google.protobuf.Empty
+	1,  // 40: memos.api.AskService.RefreshAskProjectMemory:output_type -> memos.api.AskProject
+	11, // 41: memos.api.AskService.ListAskConversations:output_type -> memos.api.ListAskConversationsResponse
+	9,  // 42: memos.api.AskService.GetAskConversation:output_type -> memos.api.AskConversation
+	9,  // 43: memos.api.AskService.CreateAskConversation:output_type -> memos.api.AskConversation
+	9,  // 44: memos.api.AskService.UpdateAskConversation:output_type -> memos.api.AskConversation
+	26, // 45: memos.api.AskService.DeleteAskConversation:output_type -> google.protobuf.Empty
+	9,  // 46: memos.api.AskService.AppendAskConversationTurn:output_type -> memos.api.AskConversation
+	20, // 47: memos.api.AskService.AskMemos:output_type -> memos.api.AskMemosResponse
+	35, // [35:48] is the sub-list for method output_type
+	22, // [22:35] is the sub-list for method input_type
+	22, // [22:22] is the sub-list for extension type_name
+	22, // [22:22] is the sub-list for extension extendee
+	0,  // [0:22] is the sub-list for field type_name
 }
 
 func init() { file_api_ask_service_proto_init() }
@@ -543,7 +1712,7 @@ func file_api_ask_service_proto_init() {
 	if File_api_ask_service_proto != nil {
 		return
 	}
-	file_api_ask_service_proto_msgTypes[1].OneofWrappers = []any{
+	file_api_ask_service_proto_msgTypes[19].OneofWrappers = []any{
 		(*AskMemosResponse_Evidence)(nil),
 		(*AskMemosResponse_TextDelta)(nil),
 		(*AskMemosResponse_Conclusion)(nil),
@@ -554,7 +1723,7 @@ func file_api_ask_service_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_api_ask_service_proto_rawDesc), len(file_api_ask_service_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   5,
+			NumMessages:   23,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

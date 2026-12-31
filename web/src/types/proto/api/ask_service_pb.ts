@@ -5,15 +5,532 @@
 import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import { file_google_api_field_behavior } from "../google/api/field_behavior_pb";
-import type { Timestamp } from "@bufbuild/protobuf/wkt";
-import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
+import { file_google_api_resource } from "../google/api/resource_pb";
+import type { EmptySchema, FieldMask, Timestamp } from "@bufbuild/protobuf/wkt";
+import { file_google_protobuf_empty, file_google_protobuf_field_mask, file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file api/ask_service.proto.
  */
 export const file_api_ask_service: GenFile = /*@__PURE__*/
-  fileDesc("ChVhcGkvYXNrX3NlcnZpY2UucHJvdG8SCW1lbW9zLmFwaSIlCg9Bc2tNZW1vc1JlcXVlc3QSEgoFcXVlcnkYASABKAlCA+BBAiKSAQoQQXNrTWVtb3NSZXNwb25zZRIvCghldmlkZW5jZRgBIAEoCzIbLm1lbW9zLmFwaS5Bc2tFdmlkZW5jZUV2ZW50SAASFAoKdGV4dF9kZWx0YRgCIAEoCUgAEi4KCmNvbmNsdXNpb24YAyABKAsyGC5tZW1vcy5hcGkuQXNrQ29uY2x1c2lvbkgAQgcKBWV2ZW50IjkKEEFza0V2aWRlbmNlRXZlbnQSJQoFaXRlbXMYASADKAsyFi5tZW1vcy5hcGkuQXNrRXZpZGVuY2UixgEKC0Fza0V2aWRlbmNlEg4KBm51bWJlchgBIAEoBRIMCgRtZW1vGAIgASgJEg8KB3NuaXBwZXQYAyABKAkSLwoLY3JlYXRlX3RpbWUYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEgwKBHRhZ3MYBSADKAkSDwoHc291cmNlcxgGIAMoCRITCgt2ZWN0b3JfcmFuaxgHIAEoBRIUCgxrZXl3b3JkX3JhbmsYCCABKAUSDQoFc2NvcmUYCSABKAEiTAoNQXNrQ29uY2x1c2lvbhIkCgZzdGF0dXMYASABKA4yFC5tZW1vcy5hcGkuQXNrU3RhdHVzEhUKDWNpdGVkX251bWJlcnMYAiADKAUqgQEKCUFza1N0YXR1cxIaChZBU0tfU1RBVFVTX1VOU1BFQ0lGSUVEEAASFwoTQVNLX1NUQVRVU19BTlNXRVJFRBABEiAKHEFTS19TVEFUVVNfTk9fUkVMRVZBTlRfTUVNT1MQAhIdChlBU0tfU1RBVFVTX1VOQ0lURURfQU5TV0VSEAMyUwoKQXNrU2VydmljZRJFCghBc2tNZW1vcxIaLm1lbW9zLmFwaS5Bc2tNZW1vc1JlcXVlc3QaGy5tZW1vcy5hcGkuQXNrTWVtb3NSZXNwb25zZTABQo4BCg1jb20ubWVtb3MuYXBpQg9Bc2tTZXJ2aWNlUHJvdG9QAVonZ2l0aHViLmNvbS91c2VtZW1vcy9tZW1vcy9wcm90by9nZW4vYXBpogIDTUFYqgIJTWVtb3MuQXBpygIJTWVtb3NcQXBp4gIVTWVtb3NcQXBpXEdQQk1ldGFkYXRh6gIKTWVtb3M6OkFwaWIGcHJvdG8z", [file_google_api_field_behavior, file_google_protobuf_timestamp]);
+  fileDesc("ChVhcGkvYXNrX3NlcnZpY2UucHJvdG8SCW1lbW9zLmFwaSKDAgoKQXNrUHJvamVjdBIRCgRuYW1lGAEgASgJQgPgQQgSEgoFdGl0bGUYAiABKAlCA+BBAhITCgZtZW1vcnkYAyABKAlCA+BBARI0CgtjcmVhdGVfdGltZRgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCA+BBAxI0Cgt1cGRhdGVfdGltZRgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCA+BBAzpN6kFKChRtZW1vcy5hcGkvQXNrUHJvamVjdBIZYXNrUHJvamVjdHMve2Fza19wcm9qZWN0fSoLYXNrUHJvamVjdHMyCmFza1Byb2plY3QiGAoWTGlzdEFza1Byb2plY3RzUmVxdWVzdCJGChdMaXN0QXNrUHJvamVjdHNSZXNwb25zZRIrCgxhc2tfcHJvamVjdHMYASADKAsyFS5tZW1vcy5hcGkuQXNrUHJvamVjdCIpChRHZXRBc2tQcm9qZWN0UmVxdWVzdBIRCgRuYW1lGAEgASgJQgPgQQIiSgoXQ3JlYXRlQXNrUHJvamVjdFJlcXVlc3QSLwoLYXNrX3Byb2plY3QYASABKAsyFS5tZW1vcy5hcGkuQXNrUHJvamVjdEID4EECIoABChdVcGRhdGVBc2tQcm9qZWN0UmVxdWVzdBIvCgthc2tfcHJvamVjdBgBIAEoCzIVLm1lbW9zLmFwaS5Bc2tQcm9qZWN0QgPgQQISNAoLdXBkYXRlX21hc2sYAiABKAsyGi5nb29nbGUucHJvdG9idWYuRmllbGRNYXNrQgPgQQIiLAoXRGVsZXRlQXNrUHJvamVjdFJlcXVlc3QSEQoEbmFtZRgBIAEoCUID4EECIjMKHlJlZnJlc2hBc2tQcm9qZWN0TWVtb3J5UmVxdWVzdBIRCgRuYW1lGAEgASgJQgPgQQIi7wIKD0Fza0NvbnZlcnNhdGlvbhIRCgRuYW1lGAEgASgJQgPgQQgSEgoFdG9waWMYAiABKAlCA+BBARItCgdwcm9qZWN0GAMgASgJQhzgQQH6QRYKFG1lbW9zLmFwaS9Bc2tQcm9qZWN0EjIKBXR1cm5zGAQgAygLMh4ubWVtb3MuYXBpLkFza0NvbnZlcnNhdGlvblR1cm5CA+BBARI0CgtjcmVhdGVfdGltZRgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCA+BBAxI0Cgt1cGRhdGVfdGltZRgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCA+BBAzpm6kFjChltZW1vcy5hcGkvQXNrQ29udmVyc2F0aW9uEiNhc2tDb252ZXJzYXRpb25zL3thc2tfY29udmVyc2F0aW9ufSoQYXNrQ29udmVyc2F0aW9uczIPYXNrQ29udmVyc2F0aW9uIkwKG0xpc3RBc2tDb252ZXJzYXRpb25zUmVxdWVzdBItCgdwcm9qZWN0GAEgASgJQhzgQQH6QRYKFG1lbW9zLmFwaS9Bc2tQcm9qZWN0IlUKHExpc3RBc2tDb252ZXJzYXRpb25zUmVzcG9uc2USNQoRYXNrX2NvbnZlcnNhdGlvbnMYASADKAsyGi5tZW1vcy5hcGkuQXNrQ29udmVyc2F0aW9uIi4KGUdldEFza0NvbnZlcnNhdGlvblJlcXVlc3QSEQoEbmFtZRgBIAEoCUID4EECIlkKHENyZWF0ZUFza0NvbnZlcnNhdGlvblJlcXVlc3QSOQoQYXNrX2NvbnZlcnNhdGlvbhgBIAEoCzIaLm1lbW9zLmFwaS5Bc2tDb252ZXJzYXRpb25CA+BBAiKPAQocVXBkYXRlQXNrQ29udmVyc2F0aW9uUmVxdWVzdBI5ChBhc2tfY29udmVyc2F0aW9uGAEgASgLMhoubWVtb3MuYXBpLkFza0NvbnZlcnNhdGlvbkID4EECEjQKC3VwZGF0ZV9tYXNrGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLkZpZWxkTWFza0ID4EECIjEKHERlbGV0ZUFza0NvbnZlcnNhdGlvblJlcXVlc3QSEQoEbmFtZRgBIAEoCUID4EECIogBCiBBcHBlbmRBc2tDb252ZXJzYXRpb25UdXJuUmVxdWVzdBIxCgZwYXJlbnQYASABKAlCIeBBAvpBGxIZbWVtb3MuYXBpL0Fza0NvbnZlcnNhdGlvbhIxCgR0dXJuGAIgASgLMh4ubWVtb3MuYXBpLkFza0NvbnZlcnNhdGlvblR1cm5CA+BBAiLNAQoTQXNrQ29udmVyc2F0aW9uVHVybhIVCghxdWVzdGlvbhgBIAEoCUID4EECEhMKBmFuc3dlchgCIAEoCUID4EEBEi0KCGV2aWRlbmNlGAMgAygLMhYubWVtb3MuYXBpLkFza0V2aWRlbmNlQgPgQQESMQoKY29uY2x1c2lvbhgEIAEoCzIYLm1lbW9zLmFwaS5Bc2tDb25jbHVzaW9uQgPgQQESFAoHc3RvcHBlZBgFIAEoCEID4EEBEhIKBWVycm9yGAYgASgJQgPgQQEiMgoOQXNrSGlzdG9yeVR1cm4SEAoIcXVlc3Rpb24YASABKAkSDgoGYW5zd2VyGAIgASgJIoABCg9Bc2tNZW1vc1JlcXVlc3QSEgoFcXVlcnkYASABKAlCA+BBAhIqCgdoaXN0b3J5GAIgAygLMhkubWVtb3MuYXBpLkFza0hpc3RvcnlUdXJuEi0KB3Byb2plY3QYAyABKAlCHOBBAfpBFgoUbWVtb3MuYXBpL0Fza1Byb2plY3QikgEKEEFza01lbW9zUmVzcG9uc2USLwoIZXZpZGVuY2UYASABKAsyGy5tZW1vcy5hcGkuQXNrRXZpZGVuY2VFdmVudEgAEhQKCnRleHRfZGVsdGEYAiABKAlIABIuCgpjb25jbHVzaW9uGAMgASgLMhgubWVtb3MuYXBpLkFza0NvbmNsdXNpb25IAEIHCgVldmVudCI5ChBBc2tFdmlkZW5jZUV2ZW50EiUKBWl0ZW1zGAEgAygLMhYubWVtb3MuYXBpLkFza0V2aWRlbmNlIsYBCgtBc2tFdmlkZW5jZRIOCgZudW1iZXIYASABKAUSDAoEbWVtbxgCIAEoCRIPCgdzbmlwcGV0GAMgASgJEi8KC2NyZWF0ZV90aW1lGAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIMCgR0YWdzGAUgAygJEg8KB3NvdXJjZXMYBiADKAkSEwoLdmVjdG9yX3JhbmsYByABKAUSFAoMa2V5d29yZF9yYW5rGAggASgFEg0KBXNjb3JlGAkgASgBIkwKDUFza0NvbmNsdXNpb24SJAoGc3RhdHVzGAEgASgOMhQubWVtb3MuYXBpLkFza1N0YXR1cxIVCg1jaXRlZF9udW1iZXJzGAIgAygFKoEBCglBc2tTdGF0dXMSGgoWQVNLX1NUQVRVU19VTlNQRUNJRklFRBAAEhcKE0FTS19TVEFUVVNfQU5TV0VSRUQQARIgChxBU0tfU1RBVFVTX05PX1JFTEVWQU5UX01FTU9TEAISHQoZQVNLX1NUQVRVU19VTkNJVEVEX0FOU1dFUhADMv4ICgpBc2tTZXJ2aWNlElgKD0xpc3RBc2tQcm9qZWN0cxIhLm1lbW9zLmFwaS5MaXN0QXNrUHJvamVjdHNSZXF1ZXN0GiIubWVtb3MuYXBpLkxpc3RBc2tQcm9qZWN0c1Jlc3BvbnNlEkcKDUdldEFza1Byb2plY3QSHy5tZW1vcy5hcGkuR2V0QXNrUHJvamVjdFJlcXVlc3QaFS5tZW1vcy5hcGkuQXNrUHJvamVjdBJNChBDcmVhdGVBc2tQcm9qZWN0EiIubWVtb3MuYXBpLkNyZWF0ZUFza1Byb2plY3RSZXF1ZXN0GhUubWVtb3MuYXBpLkFza1Byb2plY3QSTQoQVXBkYXRlQXNrUHJvamVjdBIiLm1lbW9zLmFwaS5VcGRhdGVBc2tQcm9qZWN0UmVxdWVzdBoVLm1lbW9zLmFwaS5Bc2tQcm9qZWN0Ek4KEERlbGV0ZUFza1Byb2plY3QSIi5tZW1vcy5hcGkuRGVsZXRlQXNrUHJvamVjdFJlcXVlc3QaFi5nb29nbGUucHJvdG9idWYuRW1wdHkSWwoXUmVmcmVzaEFza1Byb2plY3RNZW1vcnkSKS5tZW1vcy5hcGkuUmVmcmVzaEFza1Byb2plY3RNZW1vcnlSZXF1ZXN0GhUubWVtb3MuYXBpLkFza1Byb2plY3QSZwoUTGlzdEFza0NvbnZlcnNhdGlvbnMSJi5tZW1vcy5hcGkuTGlzdEFza0NvbnZlcnNhdGlvbnNSZXF1ZXN0GicubWVtb3MuYXBpLkxpc3RBc2tDb252ZXJzYXRpb25zUmVzcG9uc2USVgoSR2V0QXNrQ29udmVyc2F0aW9uEiQubWVtb3MuYXBpLkdldEFza0NvbnZlcnNhdGlvblJlcXVlc3QaGi5tZW1vcy5hcGkuQXNrQ29udmVyc2F0aW9uElwKFUNyZWF0ZUFza0NvbnZlcnNhdGlvbhInLm1lbW9zLmFwaS5DcmVhdGVBc2tDb252ZXJzYXRpb25SZXF1ZXN0GhoubWVtb3MuYXBpLkFza0NvbnZlcnNhdGlvbhJcChVVcGRhdGVBc2tDb252ZXJzYXRpb24SJy5tZW1vcy5hcGkuVXBkYXRlQXNrQ29udmVyc2F0aW9uUmVxdWVzdBoaLm1lbW9zLmFwaS5Bc2tDb252ZXJzYXRpb24SWAoVRGVsZXRlQXNrQ29udmVyc2F0aW9uEicubWVtb3MuYXBpLkRlbGV0ZUFza0NvbnZlcnNhdGlvblJlcXVlc3QaFi5nb29nbGUucHJvdG9idWYuRW1wdHkSZAoZQXBwZW5kQXNrQ29udmVyc2F0aW9uVHVybhIrLm1lbW9zLmFwaS5BcHBlbmRBc2tDb252ZXJzYXRpb25UdXJuUmVxdWVzdBoaLm1lbW9zLmFwaS5Bc2tDb252ZXJzYXRpb24SRQoIQXNrTWVtb3MSGi5tZW1vcy5hcGkuQXNrTWVtb3NSZXF1ZXN0GhsubWVtb3MuYXBpLkFza01lbW9zUmVzcG9uc2UwAUKOAQoNY29tLm1lbW9zLmFwaUIPQXNrU2VydmljZVByb3RvUAFaJ2dpdGh1Yi5jb20vdXNlbWVtb3MvbWVtb3MvcHJvdG8vZ2VuL2FwaaICA01BWKoCCU1lbW9zLkFwacoCCU1lbW9zXEFwaeICFU1lbW9zXEFwaVxHUEJNZXRhZGF0YeoCCk1lbW9zOjpBcGliBnByb3RvMw", [file_google_api_field_behavior, file_google_api_resource, file_google_protobuf_empty, file_google_protobuf_field_mask, file_google_protobuf_timestamp]);
+
+/**
+ * AskProject groups Ask conversations that share one distilled memory.
+ *
+ * @generated from message memos.api.AskProject
+ */
+export type AskProject = Message<"memos.api.AskProject"> & {
+  /**
+   * Identifier. The resource name of the project.
+   * Format: askProjects/{ask_project}
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * Required. The display title of the project.
+   *
+   * @generated from field: string title = 2;
+   */
+  title: string;
+
+  /**
+   * Optional. The shared memory distilled from the conversations in the
+   * project. Every conversation in the project uses it as background context.
+   *
+   * @generated from field: string memory = 3;
+   */
+  memory: string;
+
+  /**
+   * Output only. When the project was created.
+   *
+   * @generated from field: google.protobuf.Timestamp create_time = 4;
+   */
+  createTime?: Timestamp | undefined;
+
+  /**
+   * Output only. When the project was last updated.
+   *
+   * @generated from field: google.protobuf.Timestamp update_time = 5;
+   */
+  updateTime?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message memos.api.AskProject.
+ * Use `create(AskProjectSchema)` to create a new message.
+ */
+export const AskProjectSchema: GenMessage<AskProject> = /*@__PURE__*/
+  messageDesc(file_api_ask_service, 0);
+
+/**
+ * Request message for AskService.ListAskProjects.
+ *
+ * @generated from message memos.api.ListAskProjectsRequest
+ */
+export type ListAskProjectsRequest = Message<"memos.api.ListAskProjectsRequest"> & {
+};
+
+/**
+ * Describes the message memos.api.ListAskProjectsRequest.
+ * Use `create(ListAskProjectsRequestSchema)` to create a new message.
+ */
+export const ListAskProjectsRequestSchema: GenMessage<ListAskProjectsRequest> = /*@__PURE__*/
+  messageDesc(file_api_ask_service, 1);
+
+/**
+ * Response message for AskService.ListAskProjects.
+ *
+ * @generated from message memos.api.ListAskProjectsResponse
+ */
+export type ListAskProjectsResponse = Message<"memos.api.ListAskProjectsResponse"> & {
+  /**
+   * The caller's projects, most recently updated first.
+   *
+   * @generated from field: repeated memos.api.AskProject ask_projects = 1;
+   */
+  askProjects: AskProject[];
+};
+
+/**
+ * Describes the message memos.api.ListAskProjectsResponse.
+ * Use `create(ListAskProjectsResponseSchema)` to create a new message.
+ */
+export const ListAskProjectsResponseSchema: GenMessage<ListAskProjectsResponse> = /*@__PURE__*/
+  messageDesc(file_api_ask_service, 2);
+
+/**
+ * Request message for AskService.GetAskProject.
+ *
+ * @generated from message memos.api.GetAskProjectRequest
+ */
+export type GetAskProjectRequest = Message<"memos.api.GetAskProjectRequest"> & {
+  /**
+   * Required. The resource name of the project.
+   * Format: askProjects/{ask_project}
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+};
+
+/**
+ * Describes the message memos.api.GetAskProjectRequest.
+ * Use `create(GetAskProjectRequestSchema)` to create a new message.
+ */
+export const GetAskProjectRequestSchema: GenMessage<GetAskProjectRequest> = /*@__PURE__*/
+  messageDesc(file_api_ask_service, 3);
+
+/**
+ * Request message for AskService.CreateAskProject.
+ *
+ * @generated from message memos.api.CreateAskProjectRequest
+ */
+export type CreateAskProjectRequest = Message<"memos.api.CreateAskProjectRequest"> & {
+  /**
+   * Required. The project to create. Only the title and memory are read.
+   *
+   * @generated from field: memos.api.AskProject ask_project = 1;
+   */
+  askProject?: AskProject | undefined;
+};
+
+/**
+ * Describes the message memos.api.CreateAskProjectRequest.
+ * Use `create(CreateAskProjectRequestSchema)` to create a new message.
+ */
+export const CreateAskProjectRequestSchema: GenMessage<CreateAskProjectRequest> = /*@__PURE__*/
+  messageDesc(file_api_ask_service, 4);
+
+/**
+ * Request message for AskService.UpdateAskProject.
+ *
+ * @generated from message memos.api.UpdateAskProjectRequest
+ */
+export type UpdateAskProjectRequest = Message<"memos.api.UpdateAskProjectRequest"> & {
+  /**
+   * Required. The project with its updated fields. The name identifies the
+   * project; its unlisted fields are left as they are.
+   *
+   * @generated from field: memos.api.AskProject ask_project = 1;
+   */
+  askProject?: AskProject | undefined;
+
+  /**
+   * Required. The fields to update: title or memory.
+   *
+   * @generated from field: google.protobuf.FieldMask update_mask = 2;
+   */
+  updateMask?: FieldMask | undefined;
+};
+
+/**
+ * Describes the message memos.api.UpdateAskProjectRequest.
+ * Use `create(UpdateAskProjectRequestSchema)` to create a new message.
+ */
+export const UpdateAskProjectRequestSchema: GenMessage<UpdateAskProjectRequest> = /*@__PURE__*/
+  messageDesc(file_api_ask_service, 5);
+
+/**
+ * Request message for AskService.DeleteAskProject.
+ *
+ * @generated from message memos.api.DeleteAskProjectRequest
+ */
+export type DeleteAskProjectRequest = Message<"memos.api.DeleteAskProjectRequest"> & {
+  /**
+   * Required. The resource name of the project.
+   * Format: askProjects/{ask_project}
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+};
+
+/**
+ * Describes the message memos.api.DeleteAskProjectRequest.
+ * Use `create(DeleteAskProjectRequestSchema)` to create a new message.
+ */
+export const DeleteAskProjectRequestSchema: GenMessage<DeleteAskProjectRequest> = /*@__PURE__*/
+  messageDesc(file_api_ask_service, 6);
+
+/**
+ * Request message for AskService.RefreshAskProjectMemory.
+ *
+ * @generated from message memos.api.RefreshAskProjectMemoryRequest
+ */
+export type RefreshAskProjectMemoryRequest = Message<"memos.api.RefreshAskProjectMemoryRequest"> & {
+  /**
+   * Required. The resource name of the project.
+   * Format: askProjects/{ask_project}
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+};
+
+/**
+ * Describes the message memos.api.RefreshAskProjectMemoryRequest.
+ * Use `create(RefreshAskProjectMemoryRequestSchema)` to create a new message.
+ */
+export const RefreshAskProjectMemoryRequestSchema: GenMessage<RefreshAskProjectMemoryRequest> = /*@__PURE__*/
+  messageDesc(file_api_ask_service, 7);
+
+/**
+ * AskConversation is a saved Ask conversation with its topic, optional project
+ * and turns.
+ *
+ * @generated from message memos.api.AskConversation
+ */
+export type AskConversation = Message<"memos.api.AskConversation"> & {
+  /**
+   * Identifier. The resource name of the conversation.
+   * Format: askConversations/{ask_conversation}
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * Optional. The topic that groups the conversation in the sidebar. Empty
+   * when the conversation has no topic.
+   *
+   * @generated from field: string topic = 2;
+   */
+  topic: string;
+
+  /**
+   * Optional. The resource name of the project the conversation belongs to.
+   * Empty when the conversation belongs to no project.
+   *
+   * @generated from field: string project = 3;
+   */
+  project: string;
+
+  /**
+   * Optional. The saved turns, oldest first. Only the create request sets
+   * them; AppendAskConversationTurn adds a turn afterwards.
+   *
+   * @generated from field: repeated memos.api.AskConversationTurn turns = 4;
+   */
+  turns: AskConversationTurn[];
+
+  /**
+   * Output only. When the conversation was created.
+   *
+   * @generated from field: google.protobuf.Timestamp create_time = 5;
+   */
+  createTime?: Timestamp | undefined;
+
+  /**
+   * Output only. When the conversation was last updated.
+   *
+   * @generated from field: google.protobuf.Timestamp update_time = 6;
+   */
+  updateTime?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message memos.api.AskConversation.
+ * Use `create(AskConversationSchema)` to create a new message.
+ */
+export const AskConversationSchema: GenMessage<AskConversation> = /*@__PURE__*/
+  messageDesc(file_api_ask_service, 8);
+
+/**
+ * Request message for AskService.ListAskConversations.
+ *
+ * @generated from message memos.api.ListAskConversationsRequest
+ */
+export type ListAskConversationsRequest = Message<"memos.api.ListAskConversationsRequest"> & {
+  /**
+   * Optional. Restrict the list to conversations in this project.
+   * Format: askProjects/{ask_project}
+   *
+   * @generated from field: string project = 1;
+   */
+  project: string;
+};
+
+/**
+ * Describes the message memos.api.ListAskConversationsRequest.
+ * Use `create(ListAskConversationsRequestSchema)` to create a new message.
+ */
+export const ListAskConversationsRequestSchema: GenMessage<ListAskConversationsRequest> = /*@__PURE__*/
+  messageDesc(file_api_ask_service, 9);
+
+/**
+ * Response message for AskService.ListAskConversations.
+ *
+ * @generated from message memos.api.ListAskConversationsResponse
+ */
+export type ListAskConversationsResponse = Message<"memos.api.ListAskConversationsResponse"> & {
+  /**
+   * The caller's conversations, most recently updated first.
+   *
+   * @generated from field: repeated memos.api.AskConversation ask_conversations = 1;
+   */
+  askConversations: AskConversation[];
+};
+
+/**
+ * Describes the message memos.api.ListAskConversationsResponse.
+ * Use `create(ListAskConversationsResponseSchema)` to create a new message.
+ */
+export const ListAskConversationsResponseSchema: GenMessage<ListAskConversationsResponse> = /*@__PURE__*/
+  messageDesc(file_api_ask_service, 10);
+
+/**
+ * Request message for AskService.GetAskConversation.
+ *
+ * @generated from message memos.api.GetAskConversationRequest
+ */
+export type GetAskConversationRequest = Message<"memos.api.GetAskConversationRequest"> & {
+  /**
+   * Required. The resource name of the conversation.
+   * Format: askConversations/{ask_conversation}
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+};
+
+/**
+ * Describes the message memos.api.GetAskConversationRequest.
+ * Use `create(GetAskConversationRequestSchema)` to create a new message.
+ */
+export const GetAskConversationRequestSchema: GenMessage<GetAskConversationRequest> = /*@__PURE__*/
+  messageDesc(file_api_ask_service, 11);
+
+/**
+ * Request message for AskService.CreateAskConversation.
+ *
+ * @generated from message memos.api.CreateAskConversationRequest
+ */
+export type CreateAskConversationRequest = Message<"memos.api.CreateAskConversationRequest"> & {
+  /**
+   * Required. The conversation to create. Only the topic, project and turns
+   * are read; the server generates the name.
+   *
+   * @generated from field: memos.api.AskConversation ask_conversation = 1;
+   */
+  askConversation?: AskConversation | undefined;
+};
+
+/**
+ * Describes the message memos.api.CreateAskConversationRequest.
+ * Use `create(CreateAskConversationRequestSchema)` to create a new message.
+ */
+export const CreateAskConversationRequestSchema: GenMessage<CreateAskConversationRequest> = /*@__PURE__*/
+  messageDesc(file_api_ask_service, 12);
+
+/**
+ * Request message for AskService.UpdateAskConversation.
+ *
+ * @generated from message memos.api.UpdateAskConversationRequest
+ */
+export type UpdateAskConversationRequest = Message<"memos.api.UpdateAskConversationRequest"> & {
+  /**
+   * Required. The conversation with its updated fields. The name identifies the
+   * conversation; its turns are left as they are.
+   *
+   * @generated from field: memos.api.AskConversation ask_conversation = 1;
+   */
+  askConversation?: AskConversation | undefined;
+
+  /**
+   * Required. The fields to update: topic or project.
+   *
+   * @generated from field: google.protobuf.FieldMask update_mask = 2;
+   */
+  updateMask?: FieldMask | undefined;
+};
+
+/**
+ * Describes the message memos.api.UpdateAskConversationRequest.
+ * Use `create(UpdateAskConversationRequestSchema)` to create a new message.
+ */
+export const UpdateAskConversationRequestSchema: GenMessage<UpdateAskConversationRequest> = /*@__PURE__*/
+  messageDesc(file_api_ask_service, 13);
+
+/**
+ * Request message for AskService.DeleteAskConversation.
+ *
+ * @generated from message memos.api.DeleteAskConversationRequest
+ */
+export type DeleteAskConversationRequest = Message<"memos.api.DeleteAskConversationRequest"> & {
+  /**
+   * Required. The resource name of the conversation.
+   * Format: askConversations/{ask_conversation}
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+};
+
+/**
+ * Describes the message memos.api.DeleteAskConversationRequest.
+ * Use `create(DeleteAskConversationRequestSchema)` to create a new message.
+ */
+export const DeleteAskConversationRequestSchema: GenMessage<DeleteAskConversationRequest> = /*@__PURE__*/
+  messageDesc(file_api_ask_service, 14);
+
+/**
+ * Request message for AskService.AppendAskConversationTurn.
+ *
+ * @generated from message memos.api.AppendAskConversationTurnRequest
+ */
+export type AppendAskConversationTurnRequest = Message<"memos.api.AppendAskConversationTurnRequest"> & {
+  /**
+   * Required. The conversation to append the turn to.
+   * Format: askConversations/{ask_conversation}
+   *
+   * @generated from field: string parent = 1;
+   */
+  parent: string;
+
+  /**
+   * Required. The turn to append.
+   *
+   * @generated from field: memos.api.AskConversationTurn turn = 2;
+   */
+  turn?: AskConversationTurn | undefined;
+};
+
+/**
+ * Describes the message memos.api.AppendAskConversationTurnRequest.
+ * Use `create(AppendAskConversationTurnRequestSchema)` to create a new message.
+ */
+export const AppendAskConversationTurnRequestSchema: GenMessage<AppendAskConversationTurnRequest> = /*@__PURE__*/
+  messageDesc(file_api_ask_service, 15);
+
+/**
+ * AskConversationTurn is one saved exchange in a conversation.
+ *
+ * @generated from message memos.api.AskConversationTurn
+ */
+export type AskConversationTurn = Message<"memos.api.AskConversationTurn"> & {
+  /**
+   * Required. The question the user asked.
+   *
+   * @generated from field: string question = 1;
+   */
+  question: string;
+
+  /**
+   * Optional. The answer the assistant gave. Empty when no note was relevant
+   * enough to answer from.
+   *
+   * @generated from field: string answer = 2;
+   */
+  answer: string;
+
+  /**
+   * Optional. The memos the answer could cite.
+   *
+   * @generated from field: repeated memos.api.AskEvidence evidence = 3;
+   */
+  evidence: AskEvidence[];
+
+  /**
+   * Optional. The outcome of the answer.
+   *
+   * @generated from field: memos.api.AskConclusion conclusion = 4;
+   */
+  conclusion?: AskConclusion | undefined;
+
+  /**
+   * Optional. Whether the answer was stopped before it finished.
+   *
+   * @generated from field: bool stopped = 5;
+   */
+  stopped: boolean;
+
+  /**
+   * Optional. The error message when answering failed.
+   *
+   * @generated from field: string error = 6;
+   */
+  error: string;
+};
+
+/**
+ * Describes the message memos.api.AskConversationTurn.
+ * Use `create(AskConversationTurnSchema)` to create a new message.
+ */
+export const AskConversationTurnSchema: GenMessage<AskConversationTurn> = /*@__PURE__*/
+  messageDesc(file_api_ask_service, 16);
+
+/**
+ * AskHistoryTurn is one earlier exchange in a conversation.
+ *
+ * @generated from message memos.api.AskHistoryTurn
+ */
+export type AskHistoryTurn = Message<"memos.api.AskHistoryTurn"> & {
+  /**
+   * The question the user asked.
+   *
+   * @generated from field: string question = 1;
+   */
+  question: string;
+
+  /**
+   * The answer the assistant gave.
+   *
+   * @generated from field: string answer = 2;
+   */
+  answer: string;
+};
+
+/**
+ * Describes the message memos.api.AskHistoryTurn.
+ * Use `create(AskHistoryTurnSchema)` to create a new message.
+ */
+export const AskHistoryTurnSchema: GenMessage<AskHistoryTurn> = /*@__PURE__*/
+  messageDesc(file_api_ask_service, 17);
 
 /**
  * Request message for AskService.AskMemos.
@@ -27,6 +544,25 @@ export type AskMemosRequest = Message<"memos.api.AskMemosRequest"> & {
    * @generated from field: string query = 1;
    */
   query: string;
+
+  /**
+   * Earlier completed turns in the same conversation, oldest first. The server
+   * uses them to understand follow-up questions; answers still cite only the
+   * memos retrieved for this question.
+   *
+   * @generated from field: repeated memos.api.AskHistoryTurn history = 2;
+   */
+  history: AskHistoryTurn[];
+
+  /**
+   * Optional. The project the conversation belongs to. The server uses the
+   * project's shared memory as background context for the answer and for
+   * retrieval.
+   * Format: askProjects/{ask_project}
+   *
+   * @generated from field: string project = 3;
+   */
+  project: string;
 };
 
 /**
@@ -34,7 +570,7 @@ export type AskMemosRequest = Message<"memos.api.AskMemosRequest"> & {
  * Use `create(AskMemosRequestSchema)` to create a new message.
  */
 export const AskMemosRequestSchema: GenMessage<AskMemosRequest> = /*@__PURE__*/
-  messageDesc(file_api_ask_service, 0);
+  messageDesc(file_api_ask_service, 18);
 
 /**
  * AskMemosResponse is one event of the answer stream.
@@ -82,7 +618,7 @@ export type AskMemosResponse = Message<"memos.api.AskMemosResponse"> & {
  * Use `create(AskMemosResponseSchema)` to create a new message.
  */
 export const AskMemosResponseSchema: GenMessage<AskMemosResponse> = /*@__PURE__*/
-  messageDesc(file_api_ask_service, 1);
+  messageDesc(file_api_ask_service, 19);
 
 /**
  * AskEvidenceEvent lists the memos the answer may cite.
@@ -103,7 +639,7 @@ export type AskEvidenceEvent = Message<"memos.api.AskEvidenceEvent"> & {
  * Use `create(AskEvidenceEventSchema)` to create a new message.
  */
 export const AskEvidenceEventSchema: GenMessage<AskEvidenceEvent> = /*@__PURE__*/
-  messageDesc(file_api_ask_service, 2);
+  messageDesc(file_api_ask_service, 20);
 
 /**
  * AskEvidence is one memo retrieved as evidence for a question.
@@ -184,7 +720,7 @@ export type AskEvidence = Message<"memos.api.AskEvidence"> & {
  * Use `create(AskEvidenceSchema)` to create a new message.
  */
 export const AskEvidenceSchema: GenMessage<AskEvidence> = /*@__PURE__*/
-  messageDesc(file_api_ask_service, 3);
+  messageDesc(file_api_ask_service, 21);
 
 /**
  * AskConclusion ends the answer stream.
@@ -213,7 +749,7 @@ export type AskConclusion = Message<"memos.api.AskConclusion"> & {
  * Use `create(AskConclusionSchema)` to create a new message.
  */
 export const AskConclusionSchema: GenMessage<AskConclusion> = /*@__PURE__*/
-  messageDesc(file_api_ask_service, 4);
+  messageDesc(file_api_ask_service, 22);
 
 /**
  * AskStatus is the outcome of an answer.
@@ -258,11 +794,143 @@ export const AskStatusSchema: GenEnum<AskStatus> = /*@__PURE__*/
 
 /**
  * AskService answers questions from the memos a caller can read, with
- * citations to the notes the answer is drawn from.
+ * citations to the notes the answer is drawn from. It also keeps the caller's
+ * Ask conversations and projects, which group conversations and share a
+ * distilled memory across them.
  *
  * @generated from service memos.api.AskService
  */
 export const AskService: GenService<{
+  /**
+   * ListAskProjects lists the authenticated caller's projects, most recently
+   * updated first.
+   *
+   * @generated from rpc memos.api.AskService.ListAskProjects
+   */
+  listAskProjects: {
+    methodKind: "unary";
+    input: typeof ListAskProjectsRequestSchema;
+    output: typeof ListAskProjectsResponseSchema;
+  },
+  /**
+   * GetAskProject gets one of the authenticated caller's projects.
+   *
+   * @generated from rpc memos.api.AskService.GetAskProject
+   */
+  getAskProject: {
+    methodKind: "unary";
+    input: typeof GetAskProjectRequestSchema;
+    output: typeof AskProjectSchema;
+  },
+  /**
+   * CreateAskProject creates a project with the authenticated caller as its
+   * owner.
+   *
+   * @generated from rpc memos.api.AskService.CreateAskProject
+   */
+  createAskProject: {
+    methodKind: "unary";
+    input: typeof CreateAskProjectRequestSchema;
+    output: typeof AskProjectSchema;
+  },
+  /**
+   * UpdateAskProject updates a project's title or shared memory.
+   *
+   * @generated from rpc memos.api.AskService.UpdateAskProject
+   */
+  updateAskProject: {
+    methodKind: "unary";
+    input: typeof UpdateAskProjectRequestSchema;
+    output: typeof AskProjectSchema;
+  },
+  /**
+   * DeleteAskProject deletes one of the authenticated caller's projects. Its
+   * conversations are kept and belong to no project afterwards.
+   *
+   * @generated from rpc memos.api.AskService.DeleteAskProject
+   */
+  deleteAskProject: {
+    methodKind: "unary";
+    input: typeof DeleteAskProjectRequestSchema;
+    output: typeof EmptySchema;
+  },
+  /**
+   * RefreshAskProjectMemory distills the project's saved conversations and its
+   * current memory into a new shared memory with the configured text model,
+   * then stores it. Requires a configured text model.
+   *
+   * @generated from rpc memos.api.AskService.RefreshAskProjectMemory
+   */
+  refreshAskProjectMemory: {
+    methodKind: "unary";
+    input: typeof RefreshAskProjectMemoryRequestSchema;
+    output: typeof AskProjectSchema;
+  },
+  /**
+   * ListAskConversations lists the authenticated caller's conversations, most
+   * recently updated first.
+   *
+   * @generated from rpc memos.api.AskService.ListAskConversations
+   */
+  listAskConversations: {
+    methodKind: "unary";
+    input: typeof ListAskConversationsRequestSchema;
+    output: typeof ListAskConversationsResponseSchema;
+  },
+  /**
+   * GetAskConversation gets one of the authenticated caller's conversations
+   * with its turns.
+   *
+   * @generated from rpc memos.api.AskService.GetAskConversation
+   */
+  getAskConversation: {
+    methodKind: "unary";
+    input: typeof GetAskConversationRequestSchema;
+    output: typeof AskConversationSchema;
+  },
+  /**
+   * CreateAskConversation creates a conversation with its topic, optional
+   * project and initial turns.
+   *
+   * @generated from rpc memos.api.AskService.CreateAskConversation
+   */
+  createAskConversation: {
+    methodKind: "unary";
+    input: typeof CreateAskConversationRequestSchema;
+    output: typeof AskConversationSchema;
+  },
+  /**
+   * UpdateAskConversation updates a conversation's topic or project.
+   *
+   * @generated from rpc memos.api.AskService.UpdateAskConversation
+   */
+  updateAskConversation: {
+    methodKind: "unary";
+    input: typeof UpdateAskConversationRequestSchema;
+    output: typeof AskConversationSchema;
+  },
+  /**
+   * DeleteAskConversation deletes one of the authenticated caller's
+   * conversations.
+   *
+   * @generated from rpc memos.api.AskService.DeleteAskConversation
+   */
+  deleteAskConversation: {
+    methodKind: "unary";
+    input: typeof DeleteAskConversationRequestSchema;
+    output: typeof EmptySchema;
+  },
+  /**
+   * AppendAskConversationTurn appends one saved turn to a conversation and
+   * returns the updated conversation.
+   *
+   * @generated from rpc memos.api.AskService.AppendAskConversationTurn
+   */
+  appendAskConversationTurn: {
+    methodKind: "unary";
+    input: typeof AppendAskConversationTurnRequestSchema;
+    output: typeof AskConversationSchema;
+  },
   /**
    * AskMemos retrieves the memos that bear on a question and answers it from
    * them, streaming the answer as it is written. Requires authentication, an

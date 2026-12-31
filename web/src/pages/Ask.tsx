@@ -1,8 +1,9 @@
 import { timestampDate } from "@bufbuild/protobuf/wkt";
-import { Badge, Button, Input, Spinner } from "@usememos/ui";
-import { CircleAlertIcon, SparklesIcon } from "lucide-react";
+import { Badge, Button, Input, Spinner, Tooltip } from "@usememos/ui";
+import { CircleAlertIcon, PhoneIcon, PlusIcon, SparklesIcon } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { Link } from "react-router-dom";
+import AskVoiceCall from "@/components/AskVoiceCall";
 import { useInstance } from "@/contexts/InstanceContext";
 import { type AskTurn, useAskMemos } from "@/hooks/useAskMemos";
 import useCurrentUser from "@/hooks/useCurrentUser";
@@ -129,10 +130,18 @@ const Ask = () => {
   const t = useTranslate();
   const currentUser = useCurrentUser();
   const { profile } = useInstance();
-  const { turns, pending, ask, stop } = useAskMemos();
+  const { turns, pending, ask, stop, newConversation } = useAskMemos();
   const [question, setQuestion] = useState("");
+  const [voiceCallOpen, setVoiceCallOpen] = useState(false);
   // Answering needs retrieval (an embedding model) and generation (a text model).
   const available = Boolean(currentUser && profile.aiFeatures?.semanticSearch && profile.aiFeatures?.tagSuggestions);
+  // Voice calls add speech-to-text in front of the same question path.
+  const voiceAvailable = Boolean(available && profile.aiFeatures?.transcription);
+  const voiceTooltip = !available
+    ? t("ask.unavailable")
+    : !profile.aiFeatures?.transcription
+      ? t("ask.voice-call-unavailable")
+      : t("ask.voice-call");
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -145,13 +154,25 @@ const Ask = () => {
   return (
     <section className="min-h-full w-full">
       <div className="@container mx-auto w-full max-w-[48rem] pt-4 pb-16 sm:pt-10">
-        <header className="flex flex-col gap-1">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="flex items-center gap-2 mu-heading text-mu-text">
             <SparklesIcon aria-hidden className="mu-icon shrink-0 text-mu-text-secondary" />
             {t("ask.title")}
           </h1>
-          <p className="mu-body text-pretty text-mu-text-secondary">{t("ask.description")}</p>
-        </header>
+          {available && (
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="neutral"
+                icon={<PlusIcon />}
+                disabled={pending || turns.length === 0}
+                onClick={newConversation}
+              >
+                {t("ask.new-conversation")}
+              </Button>
+            </div>
+          )}
+        </div>
         <form className="mt-5 flex flex-col gap-2 sm:flex-row sm:items-start" onSubmit={submit}>
           <Input
             className="min-w-0 flex-1"
@@ -163,6 +184,24 @@ const Ask = () => {
             onChange={(event) => setQuestion(event.target.value)}
           />
           <div className="flex shrink-0 gap-2">
+            <Tooltip.Root>
+              <Tooltip.Trigger
+                render={
+                  <Button
+                    type="button"
+                    variant="neutral"
+                    icon={<PhoneIcon />}
+                    disabled={!voiceAvailable || pending}
+                    focusableWhenDisabled
+                    aria-label={t("ask.voice-call")}
+                    onClick={() => setVoiceCallOpen(true)}
+                  >
+                    {t("ask.voice-call")}
+                  </Button>
+                }
+              />
+              <Tooltip.Popup>{voiceTooltip}</Tooltip.Popup>
+            </Tooltip.Root>
             <Button type="submit" variant="primary" loading={pending} disabled={!available || pending || !question.trim()}>
               {t("ask.submit")}
             </Button>
@@ -173,21 +212,21 @@ const Ask = () => {
             )}
           </div>
         </form>
+        {voiceCallOpen && voiceAvailable && (
+          <AskVoiceCall turns={turns} pending={pending} onAsk={ask} onClose={() => setVoiceCallOpen(false)} />
+        )}
         {!available ? (
           <p role="status" className="mt-5 rounded-mu-lg border border-mu-line bg-mu-well/40 px-4 py-3 mu-body text-mu-text-secondary">
             {t("ask.unavailable")}
           </p>
-        ) : turns.length === 0 ? (
-          <div className="mt-8 flex flex-col items-center gap-2 rounded-mu-xl border border-dashed border-mu-line px-6 py-12 text-center">
-            <SparklesIcon aria-hidden className="mu-icon shrink-0 text-mu-text-secondary" />
-            <p className="mu-body text-pretty text-mu-text-secondary">{t("ask.empty")}</p>
-          </div>
         ) : (
-          <ol className="mt-8 flex flex-col gap-8">
-            {turns.map((turn) => (
-              <AskTurnItem key={turn.id} turn={turn} />
-            ))}
-          </ol>
+          turns.length > 0 && (
+            <ol className="mt-8 flex flex-col gap-8">
+              {turns.map((turn) => (
+                <AskTurnItem key={turn.id} turn={turn} />
+              ))}
+            </ol>
+          )
         )}
       </div>
     </section>

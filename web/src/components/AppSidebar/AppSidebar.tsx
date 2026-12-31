@@ -40,6 +40,7 @@ import { cn } from "@/lib/utils";
 import { collectionNavigationPath, ROUTES } from "@/router/routes";
 import { User_Role, UserNotification_Status } from "@/types/proto/api/user_service_pb";
 import { useTranslate } from "@/utils/i18n";
+import AskSidebarContent from "./AskSidebarContent";
 import CommonSidebarContent from "./CommonSidebarContent";
 import { getSidebarRouteKind } from "./routes";
 import SidebarAccount from "./SidebarAccount";
@@ -195,15 +196,6 @@ const InboxSidebarContent = () => {
   );
 };
 
-const AskSidebarContent = () => {
-  const t = useTranslate();
-  return (
-    <SidebarSection label={t("common.ask")}>
-      <p className="px-2 py-1 mu-caption text-pretty text-mu-text-secondary">{t("ask.sidebar-hint")}</p>
-    </SidebarSection>
-  );
-};
-
 const SettingsSidebarContent = () => {
   const t = useTranslate();
   const location = useLocation();
@@ -270,8 +262,8 @@ const RouteSidebarContent = () => {
   if (kind === "map") return <CollectionSidebarContent context="home" showStatistics={false} scopeFilter={MAP_MEMO_FILTER} />;
   if (kind === "attachments") return <AttachmentsSidebarContent />;
   if (kind === "inbox") return <InboxSidebarContent />;
-  if (kind === "ask") return <AskSidebarContent />;
   if (kind === "settings") return <SettingsSidebarContent />;
+  if (kind === "ask") return <AskSidebarContent />;
   if (kind === "memo") return <MemoDetailSidebarContent />;
   if (kind === "common") return <CommonSidebarContent />;
   return null;

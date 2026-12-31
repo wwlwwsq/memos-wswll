@@ -10,6 +10,7 @@ import AppSidebar, {
   useSidebarWidth,
 } from "@/components/AppSidebar";
 import { AppSidebarProvider } from "@/contexts/AppSidebarContext";
+import { AskMemosProvider } from "@/contexts/AskMemosContext";
 import { GlobalMemoEditorProvider } from "@/contexts/GlobalMemoEditorContext";
 import { useInstance } from "@/contexts/InstanceContext";
 import { MemoFilterProvider, useMemoFilterContext } from "@/contexts/MemoFilterContext";
@@ -123,7 +124,9 @@ const RootLayout = () => (
   <SpaceProvider>
     <MemoFilterProvider>
       <AppSidebarProvider>
-        <RootLayoutContent />
+        <AskMemosProvider>
+          <RootLayoutContent />
+        </AskMemosProvider>
       </AppSidebarProvider>
     </MemoFilterProvider>
   </SpaceProvider>

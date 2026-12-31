@@ -774,6 +774,102 @@ func (s *ConnectServiceHandler) GetEmbeddingIndexStatus(ctx context.Context, req
 
 // AskService
 
+func (s *ConnectServiceHandler) ListAskProjects(ctx context.Context, req *connect.Request[apipb.ListAskProjectsRequest]) (*connect.Response[apipb.ListAskProjectsResponse], error) {
+	resp, err := s.APIService.ListAskProjects(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) GetAskProject(ctx context.Context, req *connect.Request[apipb.GetAskProjectRequest]) (*connect.Response[apipb.AskProject], error) {
+	resp, err := s.APIService.GetAskProject(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) CreateAskProject(ctx context.Context, req *connect.Request[apipb.CreateAskProjectRequest]) (*connect.Response[apipb.AskProject], error) {
+	resp, err := s.APIService.CreateAskProject(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) UpdateAskProject(ctx context.Context, req *connect.Request[apipb.UpdateAskProjectRequest]) (*connect.Response[apipb.AskProject], error) {
+	resp, err := s.APIService.UpdateAskProject(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) DeleteAskProject(ctx context.Context, req *connect.Request[apipb.DeleteAskProjectRequest]) (*connect.Response[emptypb.Empty], error) {
+	resp, err := s.APIService.DeleteAskProject(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) RefreshAskProjectMemory(ctx context.Context, req *connect.Request[apipb.RefreshAskProjectMemoryRequest]) (*connect.Response[apipb.AskProject], error) {
+	resp, err := s.APIService.RefreshAskProjectMemory(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) ListAskConversations(ctx context.Context, req *connect.Request[apipb.ListAskConversationsRequest]) (*connect.Response[apipb.ListAskConversationsResponse], error) {
+	resp, err := s.APIService.ListAskConversations(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) GetAskConversation(ctx context.Context, req *connect.Request[apipb.GetAskConversationRequest]) (*connect.Response[apipb.AskConversation], error) {
+	resp, err := s.APIService.GetAskConversation(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) CreateAskConversation(ctx context.Context, req *connect.Request[apipb.CreateAskConversationRequest]) (*connect.Response[apipb.AskConversation], error) {
+	resp, err := s.APIService.CreateAskConversation(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) UpdateAskConversation(ctx context.Context, req *connect.Request[apipb.UpdateAskConversationRequest]) (*connect.Response[apipb.AskConversation], error) {
+	resp, err := s.APIService.UpdateAskConversation(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) DeleteAskConversation(ctx context.Context, req *connect.Request[apipb.DeleteAskConversationRequest]) (*connect.Response[emptypb.Empty], error) {
+	resp, err := s.APIService.DeleteAskConversation(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
+func (s *ConnectServiceHandler) AppendAskConversationTurn(ctx context.Context, req *connect.Request[apipb.AppendAskConversationTurnRequest]) (*connect.Response[apipb.AskConversation], error) {
+	resp, err := s.APIService.AppendAskConversationTurn(ctx, req.Msg)
+	if err != nil {
+		return nil, convertGRPCError(err)
+	}
+	return connect.NewResponse(resp), nil
+}
+
 func (s *ConnectServiceHandler) AskMemos(ctx context.Context, req *connect.Request[apipb.AskMemosRequest], stream *connect.ServerStream[apipb.AskMemosResponse]) error {
 	if err := s.APIService.AskMemos(ctx, req.Msg, stream.Send); err != nil {
 		return convertGRPCError(err)

@@ -3,13 +3,64 @@ syntax = "proto3";
 package memos.api;
 
 import "google/api/field_behavior.proto";
+import "google/api/resource.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
 import "google/protobuf/timestamp.proto";
 
 option go_package = "gen/api";
 
 // AskService answers questions from the memos a caller can read, with
-// citations to the notes the answer is drawn from.
+// citations to the notes the answer is drawn from. It also keeps the caller's
+// Ask conversations and projects, which group conversations and share a
+// distilled memory across them.
 service AskService {
+  // ListAskProjects lists the authenticated caller's projects, most recently
+  // updated first.
+  rpc ListAskProjects(ListAskProjectsRequest) returns (ListAskProjectsResponse);
+
+  // GetAskProject gets one of the authenticated caller's projects.
+  rpc GetAskProject(GetAskProjectRequest) returns (AskProject);
+
+  // CreateAskProject creates a project with the authenticated caller as its
+  // owner.
+  rpc CreateAskProject(CreateAskProjectRequest) returns (AskProject);
+
+  // UpdateAskProject updates a project's title or shared memory.
+  rpc UpdateAskProject(UpdateAskProjectRequest) returns (AskProject);
+
+  // DeleteAskProject deletes one of the authenticated caller's projects. Its
+  // conversations are kept and belong to no project afterwards.
+  rpc DeleteAskProject(DeleteAskProjectRequest) returns (google.protobuf.Empty);
+
+  // RefreshAskProjectMemory distills the project's saved conversations and its
+  // current memory into a new shared memory with the configured text model,
+  // then stores it. Requires a configured text model.
+  rpc RefreshAskProjectMemory(RefreshAskProjectMemoryRequest) returns (AskProject);
+
+  // ListAskConversations lists the authenticated caller's conversations, most
+  // recently updated first.
+  rpc ListAskConversations(ListAskConversationsRequest) returns (ListAskConversationsResponse);
+
+  // GetAskConversation gets one of the authenticated caller's conversations
+  // with its turns.
+  rpc GetAskConversation(GetAskConversationRequest) returns (AskConversation);
+
+  // CreateAskConversation creates a conversation with its topic, optional
+  // project and initial turns.
+  rpc CreateAskConversation(CreateAskConversationRequest) returns (AskConversation);
+
+  // UpdateAskConversation updates a conversation's topic or project.
+  rpc UpdateAskConversation(UpdateAskConversationRequest) returns (AskConversation);
+
+  // DeleteAskConversation deletes one of the authenticated caller's
+  // conversations.
+  rpc DeleteAskConversation(DeleteAskConversationRequest) returns (google.protobuf.Empty);
+
+  // AppendAskConversationTurn appends one saved turn to a conversation and
+  // returns the updated conversation.
+  rpc AppendAskConversationTurn(AppendAskConversationTurnRequest) returns (AskConversation);
+
   // AskMemos retrieves the memos that bear on a question and answers it from
   // them, streaming the answer as it is written. Requires authentication, an
   // embedding model for retrieval, and a text model for the answer.
@@ -22,10 +73,224 @@ service AskService {
   rpc AskMemos(AskMemosRequest) returns (stream AskMemosResponse);
 }
 
+// AskProject groups Ask conversations that share one distilled memory.
+message AskProject {
+  option (google.api.resource) = {
+    type: "memos.api/AskProject"
+    pattern: "askProjects/{ask_project}"
+    singular: "askProject"
+    plural: "askProjects"
+  };
+
+  // Identifier. The resource name of the project.
+  // Format: askProjects/{ask_project}
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+
+  // Required. The display title of the project.
+  string title = 2 [(google.api.field_behavior) = REQUIRED];
+
+  // Optional. The shared memory distilled from the conversations in the
+  // project. Every conversation in the project uses it as background context.
+  string memory = 3 [(google.api.field_behavior) = OPTIONAL];
+
+  // Output only. When the project was created.
+  google.protobuf.Timestamp create_time = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. When the project was last updated.
+  google.protobuf.Timestamp update_time = 5 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// Request message for AskService.ListAskProjects.
+message ListAskProjectsRequest {}
+
+// Response message for AskService.ListAskProjects.
+message ListAskProjectsResponse {
+  // The caller's projects, most recently updated first.
+  repeated AskProject ask_projects = 1;
+}
+
+// Request message for AskService.GetAskProject.
+message GetAskProjectRequest {
+  // Required. The resource name of the project.
+  // Format: askProjects/{ask_project}
+  string name = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+// Request message for AskService.CreateAskProject.
+message CreateAskProjectRequest {
+  // Required. The project to create. Only the title and memory are read.
+  AskProject ask_project = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+// Request message for AskService.UpdateAskProject.
+message UpdateAskProjectRequest {
+  // Required. The project with its updated fields. The name identifies the
+  // project; its unlisted fields are left as they are.
+  AskProject ask_project = 1 [(google.api.field_behavior) = REQUIRED];
+
+  // Required. The fields to update: title or memory.
+  google.protobuf.FieldMask update_mask = 2 [(google.api.field_behavior) = REQUIRED];
+}
+
+// Request message for AskService.DeleteAskProject.
+message DeleteAskProjectRequest {
+  // Required. The resource name of the project.
+  // Format: askProjects/{ask_project}
+  string name = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+// Request message for AskService.RefreshAskProjectMemory.
+message RefreshAskProjectMemoryRequest {
+  // Required. The resource name of the project.
+  // Format: askProjects/{ask_project}
+  string name = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+// AskConversation is a saved Ask conversation with its topic, optional project
+// and turns.
+message AskConversation {
+  option (google.api.resource) = {
+    type: "memos.api/AskConversation"
+    pattern: "askConversations/{ask_conversation}"
+    singular: "askConversation"
+    plural: "askConversations"
+  };
+
+  // Identifier. The resource name of the conversation.
+  // Format: askConversations/{ask_conversation}
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+
+  // Optional. The topic that groups the conversation in the sidebar. Empty
+  // when the conversation has no topic.
+  string topic = 2 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. The resource name of the project the conversation belongs to.
+  // Empty when the conversation belongs to no project.
+  string project = 3 [
+    (google.api.field_behavior) = OPTIONAL,
+    (google.api.resource_reference) = {type: "memos.api/AskProject"}
+  ];
+
+  // Optional. The saved turns, oldest first. Only the create request sets
+  // them; AppendAskConversationTurn adds a turn afterwards.
+  repeated AskConversationTurn turns = 4 [(google.api.field_behavior) = OPTIONAL];
+
+  // Output only. When the conversation was created.
+  google.protobuf.Timestamp create_time = 5 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Output only. When the conversation was last updated.
+  google.protobuf.Timestamp update_time = 6 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// Request message for AskService.ListAskConversations.
+message ListAskConversationsRequest {
+  // Optional. Restrict the list to conversations in this project.
+  // Format: askProjects/{ask_project}
+  string project = 1 [
+    (google.api.field_behavior) = OPTIONAL,
+    (google.api.resource_reference) = {type: "memos.api/AskProject"}
+  ];
+}
+
+// Response message for AskService.ListAskConversations.
+message ListAskConversationsResponse {
+  // The caller's conversations, most recently updated first.
+  repeated AskConversation ask_conversations = 1;
+}
+
+// Request message for AskService.GetAskConversation.
+message GetAskConversationRequest {
+  // Required. The resource name of the conversation.
+  // Format: askConversations/{ask_conversation}
+  string name = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+// Request message for AskService.CreateAskConversation.
+message CreateAskConversationRequest {
+  // Required. The conversation to create. Only the topic, project and turns
+  // are read; the server generates the name.
+  AskConversation ask_conversation = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+// Request message for AskService.UpdateAskConversation.
+message UpdateAskConversationRequest {
+  // Required. The conversation with its updated fields. The name identifies the
+  // conversation; its turns are left as they are.
+  AskConversation ask_conversation = 1 [(google.api.field_behavior) = REQUIRED];
+
+  // Required. The fields to update: topic or project.
+  google.protobuf.FieldMask update_mask = 2 [(google.api.field_behavior) = REQUIRED];
+}
+
+// Request message for AskService.DeleteAskConversation.
+message DeleteAskConversationRequest {
+  // Required. The resource name of the conversation.
+  // Format: askConversations/{ask_conversation}
+  string name = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+// Request message for AskService.AppendAskConversationTurn.
+message AppendAskConversationTurnRequest {
+  // Required. The conversation to append the turn to.
+  // Format: askConversations/{ask_conversation}
+  string parent = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {child_type: "memos.api/AskConversation"}
+  ];
+
+  // Required. The turn to append.
+  AskConversationTurn turn = 2 [(google.api.field_behavior) = REQUIRED];
+}
+
+// AskConversationTurn is one saved exchange in a conversation.
+message AskConversationTurn {
+  // Required. The question the user asked.
+  string question = 1 [(google.api.field_behavior) = REQUIRED];
+
+  // Optional. The answer the assistant gave. Empty when no note was relevant
+  // enough to answer from.
+  string answer = 2 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. The memos the answer could cite.
+  repeated AskEvidence evidence = 3 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. The outcome of the answer.
+  AskConclusion conclusion = 4 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. Whether the answer was stopped before it finished.
+  bool stopped = 5 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. The error message when answering failed.
+  string error = 6 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// AskHistoryTurn is one earlier exchange in a conversation.
+message AskHistoryTurn {
+  // The question the user asked.
+  string question = 1;
+
+  // The answer the assistant gave.
+  string answer = 2;
+}
+
 // Request message for AskService.AskMemos.
 message AskMemosRequest {
   // Required. The question to answer from the memos, from 1 to 1024 characters.
   string query = 1 [(google.api.field_behavior) = REQUIRED];
+
+  // Earlier completed turns in the same conversation, oldest first. The server
+  // uses them to understand follow-up questions; answers still cite only the
+  // memos retrieved for this question.
+  repeated AskHistoryTurn history = 2;
+
+  // Optional. The project the conversation belongs to. The server uses the
+  // project's shared memory as background context for the answer and for
+  // retrieval.
+  // Format: askProjects/{ask_project}
+  string project = 3 [
+    (google.api.field_behavior) = OPTIONAL,
+    (google.api.resource_reference) = {type: "memos.api/AskProject"}
+  ];
 }
 
 // AskMemosResponse is one event of the answer stream.

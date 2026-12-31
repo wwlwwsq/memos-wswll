@@ -10,6 +10,13 @@ import (
 // list of numbers, the two shapes a model writes citations in.
 var citationPattern = regexp.MustCompile(`\[(\d+(?:\s*,\s*\d+)*)\]`)
 
+// PlainAnswer drops citation markers from an answer and tidies the punctuation
+// around the gaps they leave.
+func PlainAnswer(answer string) string {
+	plain := citationPattern.ReplaceAllString(answer, "")
+	return historyPunctuationSpace.ReplaceAllString(plain, "$1")
+}
+
 // CitedNumbers returns the evidence numbers an answer cites, in order of first
 // appearance. A number outside 1..count is ignored, and a number cited more
 // than once is listed once.

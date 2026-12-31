@@ -8,12 +8,15 @@ import { type AskConclusion, type AskEvidence, AskStatus } from "@/types/proto/a
 
 const state = vi.hoisted(() => ({
   user: { name: "users/alice" } as { name: string } | undefined,
-  instance: { profile: {} } as { profile: { aiFeatures?: { semanticSearch?: boolean; tagSuggestions?: boolean } } },
+  instance: { profile: {} } as {
+    profile: { aiFeatures?: { semanticSearch?: boolean; tagSuggestions?: boolean; transcription?: boolean } };
+  },
   hook: {
     turns: [] as AskTurn[],
     pending: false,
     ask: vi.fn(),
     stop: vi.fn(),
+    newConversation: vi.fn(),
   },
 }));
 
@@ -31,6 +34,16 @@ vi.mock("@/hooks/useAskMemos", () => ({
 
 vi.mock("@/i18n", () => ({
   default: { language: "en" },
+}));
+
+vi.mock("@/components/AskVoiceCall", () => ({
+  default: ({ onClose }: { onClose: () => void }) => (
+    <div data-testid="voice-call">
+      <button type="button" onClick={onClose}>
+        close-voice-call
+      </button>
+    </div>
+  ),
 }));
 
 vi.mock("@/utils/i18n", () => ({
@@ -64,6 +77,15 @@ const makeTurn = (overrides: Partial<AskTurn>): AskTurn => ({
   ...overrides,
 });
 
+const makeHook = (overrides: Partial<typeof state.hook> = {}): typeof state.hook => ({
+  turns: [],
+  pending: false,
+  ask: vi.fn(async () => {}),
+  stop: vi.fn(),
+  newConversation: vi.fn(),
+  ...overrides,
+});
+
 const renderAsk = () =>
   render(
     <MemoryRouter>
@@ -74,8 +96,8 @@ const renderAsk = () =>
 describe("<Ask>", () => {
   beforeEach(() => {
     state.user = { name: "users/alice" };
-    state.instance = { profile: { aiFeatures: { semanticSearch: true, tagSuggestions: true } } };
-    state.hook = { turns: [], pending: false, ask: vi.fn(async () => {}), stop: vi.fn() };
+    state.instance = { profile: { aiFeatures: { semanticSearch: true, tagSuggestions: true, transcription: false } } };
+    state.hook = makeHook();
   });
 
   it("explains when the instance cannot answer yet", () => {
@@ -84,17 +106,35 @@ describe("<Ask>", () => {
 
     expect(screen.getByRole("heading", { name: "ask.title" })).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("ask.unavailable");
-    expect(screen.queryByText("ask.empty")).not.toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "ask.input-placeholder" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "ask.submit" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "ask.voice-call" })).toHaveAttribute("aria-disabled", "true");
+  });
+
+  it("keeps the voice call disabled until transcription is configured", () => {
+    renderAsk();
+    const voice = screen.getByRole("button", { name: "ask.voice-call" });
+    expect(voice).toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(voice);
+    expect(screen.queryByTestId("voice-call")).not.toBeInTheDocument();
+  });
+
+  it("opens and closes the voice call when transcription is available", () => {
+    state.instance = { profile: { aiFeatures: { semanticSearch: true, tagSuggestions: true, transcription: true } } };
+    renderAsk();
+    const voice = screen.getByRole("button", { name: "ask.voice-call" });
+    expect(voice).not.toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(voice);
+    expect(screen.getByTestId("voice-call")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "close-voice-call" }));
+    expect(screen.queryByTestId("voice-call")).not.toBeInTheDocument();
   });
 
   it("asks the trimmed question and clears the field", () => {
     const ask = vi.fn(async () => {});
-    state.hook = { turns: [], pending: false, ask, stop: vi.fn() };
+    state.hook = makeHook({ ask });
     renderAsk();
 
-    expect(screen.getByText("ask.empty")).toBeInTheDocument();
     const input = screen.getByRole("textbox", { name: "ask.input-placeholder" });
     const submit = screen.getByRole("button", { name: "ask.submit" });
     expect(submit).toBeDisabled();
@@ -109,7 +149,7 @@ describe("<Ask>", () => {
 
   it("shows the thinking state and stops a pending answer", () => {
     const stop = vi.fn();
-    state.hook = { turns: [makeTurn({ pending: true })], pending: true, ask: vi.fn(), stop };
+    state.hook = makeHook({ turns: [makeTurn({ pending: true })], pending: true, stop });
     renderAsk();
 
     expect(screen.getByText("ask.thinking")).toBeInTheDocument();
@@ -133,7 +173,7 @@ describe("<Ask>", () => {
     });
     const second = makeEvidence({ number: 2, memo: "memos/def", snippet: "sourdough bread", sources: ["keyword"], keywordRank: 1 });
     const conclusion = { status: AskStatus.ANSWERED, citedNumbers: [1] } as unknown as AskConclusion;
-    state.hook = {
+    state.hook = makeHook({
       turns: [
         makeTurn({
           evidence: [first, second],
@@ -141,10 +181,7 @@ describe("<Ask>", () => {
           conclusion,
         }),
       ],
-      pending: false,
-      ask: vi.fn(),
-      stop: vi.fn(),
-    };
+    });
     renderAsk();
 
     expect(screen.getByRole("heading", { name: "Where are the temples?" })).toBeInTheDocument();
@@ -172,7 +209,7 @@ describe("<Ask>", () => {
   });
 
   it("reports outcomes without an answer", () => {
-    state.hook = {
+    state.hook = makeHook({
       turns: [
         makeTurn({
           id: 1,
@@ -189,15 +226,37 @@ describe("<Ask>", () => {
         makeTurn({ id: 3, question: "Failed", error: "provider unavailable" }),
         makeTurn({ id: 4, question: "Interrupted", answer: "Partial", stopped: true }),
       ],
-      pending: false,
-      ask: vi.fn(),
-      stop: vi.fn(),
-    };
+    });
     renderAsk();
 
     expect(screen.getByText("ask.status-no-relevant-memos")).toBeInTheDocument();
     expect(screen.getByText("ask.status-uncited-answer")).toBeInTheDocument();
     expect(screen.getByRole("alert")).toHaveTextContent("provider unavailable");
     expect(screen.getByText("ask.stopped")).toBeInTheDocument();
+  });
+
+  it("starts a new conversation from the header control", () => {
+    const newConversation = vi.fn();
+    state.hook = makeHook({ turns: [makeTurn({ question: "Current question" })], newConversation });
+    renderAsk();
+
+    fireEvent.click(screen.getByRole("button", { name: "ask.new-conversation" }));
+    expect(newConversation).toHaveBeenCalledOnce();
+  });
+
+  it("disables a new chat on an empty conversation", () => {
+    renderAsk();
+
+    expect(screen.getByRole("button", { name: "ask.new-conversation" })).toBeDisabled();
+  });
+
+  it("locks the new chat button while an answer streams", () => {
+    state.hook = makeHook({
+      turns: [makeTurn({ question: "Streaming", pending: true })],
+      pending: true,
+    });
+    renderAsk();
+
+    expect(screen.getByRole("button", { name: "ask.new-conversation" })).toBeDisabled();
   });
 });

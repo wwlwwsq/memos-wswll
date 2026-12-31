@@ -139,6 +139,20 @@ type Driver interface {
 	GetReaction(ctx context.Context, find *FindReaction) (*Reaction, error)
 	DeleteReaction(ctx context.Context, delete *DeleteReaction) error
 
+	// AskProject model related methods.
+	CreateAskProject(ctx context.Context, create *AskProject) (*AskProject, error)
+	ListAskProjects(ctx context.Context, find *FindAskProject) ([]*AskProject, error)
+	GetAskProject(ctx context.Context, find *FindAskProject) (*AskProject, error)
+	UpdateAskProject(ctx context.Context, update *UpdateAskProject) (*AskProject, error)
+	DeleteAskProject(ctx context.Context, delete *DeleteAskProject) error
+
+	// AskConversation model related methods.
+	CreateAskConversation(ctx context.Context, create *AskConversation) (*AskConversation, error)
+	ListAskConversations(ctx context.Context, find *FindAskConversation) ([]*AskConversation, error)
+	GetAskConversation(ctx context.Context, find *FindAskConversation) (*AskConversation, error)
+	UpdateAskConversation(ctx context.Context, update *UpdateAskConversation) (*AskConversation, error)
+	DeleteAskConversation(ctx context.Context, delete *DeleteAskConversation) error
+
 	// MemoShare model related methods.
 	CreateMemoShare(ctx context.Context, create *MemoShare) (*MemoShare, error)
 	ListMemoShares(ctx context.Context, find *FindMemoShare) ([]*MemoShare, error)

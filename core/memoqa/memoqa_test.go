@@ -1,6 +1,7 @@
 package memoqa
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -145,7 +146,7 @@ func TestBuildEvidence(t *testing.T) {
 }
 
 func TestBuildPrompt(t *testing.T) {
-	prompt := BuildPrompt("Where did I go?", []Evidence{
+	prompt := BuildPrompt("Where did I go?", nil, []Evidence{
 		{
 			Number:    1,
 			Excerpt:   "kyoto temples",
@@ -156,10 +157,83 @@ func TestBuildPrompt(t *testing.T) {
 			Number:  2,
 			Excerpt: "sourdough",
 		},
-	})
+	}, "")
 	require.Contains(t, prompt.Instruction, `"Notes:"`)
 	require.Contains(t, prompt.Instruction, "[1]")
+	require.Contains(t, prompt.Instruction, "Conversation so far")
+	require.Contains(t, prompt.Instruction, "Project memory")
+	require.Contains(t, prompt.Instruction, "Simplified Chinese by default")
 	require.Equal(t, "Notes:\n[1] 2026-12-20, tags: #travel, #japan\nkyoto temples\n\n[2]\nsourdough\n\nQuestion: Where did I go?", prompt.Input)
+}
+
+func TestBuildPromptWithHistory(t *testing.T) {
+	history := []Turn{
+		{Question: "  Where did I go?  ", Answer: "You went to Kyoto [1]. The temples were quiet [1, 2] ."},
+		{Question: "   ", Answer: "ignored"},
+	}
+	prompt := BuildPrompt("What food did I try?", history, []Evidence{{Number: 1, Excerpt: "kyoto temples"}}, "")
+	require.Equal(t,
+		"Notes:\n[1]\nkyoto temples\n\nConversation so far:\nUser: Where did I go?\nAssistant: You went to Kyoto. The temples were quiet.\n\nQuestion: What food did I try?",
+		prompt.Input,
+	)
+}
+
+func TestBuildPromptWithProjectMemory(t *testing.T) {
+	history := []Turn{{Question: "Where did I go?", Answer: "You went to Kyoto [1]."}}
+	prompt := BuildPrompt("What food did I try?", history, []Evidence{{Number: 1, Excerpt: "kyoto temples"}}, "  - The user is planning a Kyoto trip\n  - Prefers quiet temples  ")
+	require.Equal(t,
+		"Notes:\n[1]\nkyoto temples\n\nProject memory:\n- The user is planning a Kyoto trip\n  - Prefers quiet temples\n\nConversation so far:\nUser: Where did I go?\nAssistant: You went to Kyoto.\n\nQuestion: What food did I try?",
+		prompt.Input,
+	)
+}
+
+func TestBuildPromptKeepsRecentHistoryWithinLimits(t *testing.T) {
+	history := make([]Turn, 0, MaxHistoryTurns+1)
+	for index := range MaxHistoryTurns + 1 {
+		history = append(history, Turn{Question: fmt.Sprintf("question %d", index), Answer: fmt.Sprintf("answer %d", index)})
+	}
+	prompt := BuildPrompt("follow up", history, []Evidence{{Number: 1, Excerpt: "note"}}, "")
+	require.NotContains(t, prompt.Input, "question 0")
+	require.NotContains(t, prompt.Input, "answer 0")
+	for index := 1; index <= MaxHistoryTurns; index++ {
+		require.Contains(t, prompt.Input, fmt.Sprintf("User: question %d\nAssistant: answer %d\n", index, index))
+	}
+
+	longQuestion := strings.Repeat("问", maxHistoryQuestionRunes+5)
+	longAnswer := strings.Repeat("答", maxHistoryAnswerRunes+5)
+	prompt = BuildPrompt("follow up", []Turn{{Question: longQuestion, Answer: longAnswer}}, nil, "")
+	require.Contains(t, prompt.Input, "User: "+strings.Repeat("问", maxHistoryQuestionRunes)+"…\n")
+	require.Contains(t, prompt.Input, "Assistant: "+strings.Repeat("答", maxHistoryAnswerRunes)+"…\n")
+	require.NotContains(t, prompt.Input, longQuestion)
+	require.NotContains(t, prompt.Input, longAnswer)
+}
+
+func TestRetrievalQuery(t *testing.T) {
+	require.Equal(t, "kyoto", RetrievalQuery("kyoto", nil, ""))
+	require.Equal(t, "kyoto", RetrievalQuery("kyoto", []Turn{
+		{Question: "  kyoto  ", Answer: "ignored"},
+		{Question: "   ", Answer: "ignored"},
+	}, ""))
+	require.Equal(t, "first\nsecond\nfollow up", RetrievalQuery("follow up", []Turn{
+		{Question: "first", Answer: "a"},
+		{Question: "second", Answer: "b"},
+	}, ""))
+	require.Equal(t, "second\nfollow up", RetrievalQuery("follow up", []Turn{
+		{Question: "first", Answer: "a"},
+		{Question: "second", Answer: "b"},
+		{Question: "follow up", Answer: "c"},
+	}, ""))
+	require.Equal(t, "coffee notes\nsecond\nfollow up", RetrievalQuery("follow up", []Turn{
+		{Question: "first", Answer: "a"},
+		{Question: "second", Answer: "b"},
+		{Question: "follow up", Answer: "c"},
+	}, "coffee notes"))
+	require.Equal(t, "kyoto", RetrievalQuery("kyoto", nil, "kyoto"), "a memory already in the question is not repeated")
+	require.Equal(t, strings.Repeat("记", maxRetrievalProjectMemory)+"…\nfollow up", RetrievalQuery("follow up", nil, strings.Repeat("记", maxRetrievalProjectMemory+5)))
+}
+
+func TestPlainAnswer(t *testing.T) {
+	require.Equal(t, "You went to Kyoto. The temples were quiet.", PlainAnswer("You went to Kyoto [1]. The temples were quiet [1, 2] ."))
 }
 
 func TestCitedNumbers(t *testing.T) {
